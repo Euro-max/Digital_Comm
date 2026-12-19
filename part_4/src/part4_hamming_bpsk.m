@@ -86,8 +86,8 @@ function ber_vec = simulate_bpsk_scheme(EbNo_dB, n, k, min_errors, max_bits)
     Rc      = k / n;
     is_coded = (n > k);
 
-    % Choose batch size as an exact multiple of k (about 40,000 info bits/batch)
-    blocks_per_batch = round(40000 / k);
+    % Choose batch size as an exact multiple of k (about 100,000 info bits/batch)
+    blocks_per_batch = round(100000 / k);
     bits_per_batch   = blocks_per_batch * k;
 
     for s = 1:num_snr
@@ -97,7 +97,7 @@ function ber_vec = simulate_bpsk_scheme(EbNo_dB, n, k, min_errors, max_bits)
         else
             theo_pt = theoretical_ber(EbNo_dB(s), 'BPSK');
         end
-        if theo_pt < 1e-7
+        if theo_pt < 5e-7
             ber_vec(s) = 0;
             continue;
         end
