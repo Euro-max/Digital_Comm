@@ -1,0 +1,1642 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\graphicspath{{./}{../results/}}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% ------------------------------------------------------------------
+%  Colours
+% ------------------------------------------------------------------
+\definecolor{navy}{HTML}{0B3C6D}
+\definecolor{gold}{HTML}{C9A227}
+\definecolor{cream}{HTML}{F8F5EE}
+\definecolor{mgray}{HTML}{808080}
+\definecolor{codegray}{HTML}{F5F5F5}
+\definecolor{codegreen}{HTML}{2E7D32}
+\definecolor{codeblue}{HTML}{1F4E9E}
+
+% ------------------------------------------------------------------
+%  Math shortcuts
+% ------------------------------------------------------------------
+\DeclareMathOperator{\erfc}{erfc}
+\newcommand{\EbNo}{E_b/N_0}
+\newcommand{\Q}{\operatorname{Q}}
+
+% ------------------------------------------------------------------
+%  Headings
+% ------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{navy}}
+  {\Large\chaptertitlename\ \thechapter}{14pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{20pt}{28pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}{\thesection}{0.8em}{}[{\color{navy}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{navy}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.8em}{}
+
+% ------------------------------------------------------------------
+%  Header / footer
+% ------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\bfseries\color{navy}Cairo University --- EECE Department}
+\fancyhead[R]{\color{mgray}Digital Communication Project 2026}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\color{mgray}Single-Carrier Modulation Project}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ------------------------------------------------------------------
+%  Question / task box
+% ------------------------------------------------------------------
+\newtcolorbox{qbox}{enhanced,breakable,
+  colback=cream,colframe=cream,boxrule=0pt,
+  borderline west={3pt}{0pt}{gold},
+  arc=0pt,left=10pt,right=8pt,top=6pt,bottom=6pt}
+
+% ------------------------------------------------------------------
+%  MATLAB listings
+% ------------------------------------------------------------------
+\lstdefinestyle{matlabstyle}{
+  language=Matlab,
+  backgroundcolor=\color{codegray},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left,numberstyle=\tiny\color{mgray},numbersep=6pt,
+  frame=single,rulecolor=\color{mgray!50},
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,tabsize=2,
+  captionpos=b,xleftmargin=14pt,framexleftmargin=14pt}
+\lstset{style=matlabstyle}
+\renewcommand{\lstlistlistingname}{List of Listings}
+
+\begin{document}
+
+% ==================================================================
+%  COVER PAGE
+% ==================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[navy,line width=2.2pt]
+    ([xshift=1cm,yshift=-1.9cm]current page.north west) --
+    ([xshift=-1cm,yshift=-1.9cm]current page.north east);
+  \draw[gold,line width=0.6pt]
+    ([xshift=1cm,yshift=-2.8cm]current page.north west) --
+    ([xshift=-1cm,yshift=-2.8cm]current page.north east);
+  \draw[gold,line width=0.6pt]
+    ([xshift=1cm,yshift=1.3cm]current page.south west) --
+    ([xshift=-1cm,yshift=1.3cm]current page.south east);
+  \draw[navy,line width=2.2pt]
+    ([xshift=1cm,yshift=0.6cm]current page.south west) --
+    ([xshift=-1cm,yshift=0.6cm]current page.south east);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.8cm}
+{\Large\bfseries\color{navy} Cairo University\par}
+\vspace{2pt}
+{\large Faculty of Engineering\par}
+{\large Electronics \& Communication Department\par}
+
+\vspace{0.7cm}
+% Put the faculty logo next to this file as "Untitled picture.jpg"
+\IfFileExists{Untitled picture.jpg}{\includegraphics[width=3cm]{Untitled picture.jpg}}%
+  {\fbox{\parbox[c][3cm][c]{3cm}{\centering\small\color{mgray}Faculty logo\\(Untitled picture.jpg)}}}\par
+
+\vspace{0.6cm}
+{\color{gold}\rule{0.6\textwidth}{0.6pt}\par}
+\vspace{0.7cm}
+{\fontsize{26}{32}\selectfont\bfseries\color{navy}
+ Single-Carrier Digital Modulation\\[4pt] Performance over AWGN\par}
+\vspace{0.7cm}
+{\color{gold}\rule{0.6\textwidth}{0.6pt}\par}
+
+\vspace{0.7cm}
+{\large\color{mgray} Advanced Communication Systems --- Part I\par}
+\vspace{0.35cm}
+{\large\color{mgray} EECG331\par}
+
+\vspace{0.6cm}
+{\large Supervised by: Dr./Mohammed Khairy\par}
+{\large TA/Mohammed Khaled\par}
+
+\vspace{0.6cm}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Student Name} & \textbf{Student ID} & \textbf{Section} & \textbf{BN}\\
+\hline
+Ahmed Wael Mohammed & 91240930 & 1 & 16\\
+\hline
+Adham Mohamed ElSadiq & 91240142 & 1 & 17\\
+\hline
+Kerolos Samir Karas & 91240586 & 3 & 7\\
+\hline
+\end{tabular}
+\end{titlepage}
+
+% ==================================================================
+%  FRONT MATTER
+% ==================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\lstlistoflistings
+
+% ==================================================================
+%  CHAPTER 1
+% ==================================================================
+\chapter{Introduction}
+
+\section{Project Overview}
+The goal of this project is to build and evaluate a single-carrier digital communication system in MATLAB, working entirely on the \emph{baseband equivalent} model (no carrier is simulated). The channel is additive white Gaussian noise (AWGN). The project covers:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Mapper} --- Gray-coded BPSK, QPSK, 8PSK and 16-QAM, plus a non-Gray QPSK variant (Figure~3 of the project sheet) and coherent orthogonal BFSK.
+  \item \textbf{AWGN Channel} --- noise generated strictly with \texttt{randn} and scaled for each target $\EbNo$.
+  \item \textbf{Demapper} --- minimum-distance (maximum-likelihood) symbol detection followed by symbol-to-bit demapping and bit error rate (BER) calculation.
+  \item \textbf{BER Evaluation} --- Monte Carlo BER versus $\EbNo$ for every scheme, plotted against the theoretical BER or a tight upper bound.
+  \item \textbf{QPSK Mapping Study} --- Gray QPSK versus the alternative mapping, on the same axes.
+  \item \textbf{BFSK Analysis} --- orthonormal basis functions, baseband equivalent signals and carrier frequency, BER curve against theory, and the simulated power spectral density (PSD).
+\end{itemize}
+The complete MATLAB source code is given in Appendix~\ref{app:code}, as requested.
+
+\section{System Block Diagram}
+Figure~\ref{fig:block} shows the single-carrier system under study. The data bits are mapped to symbols, the AWGN channel adds noise, the demapper decides on the transmitted symbol and recovers the bits, and the BER calculator compares them with the input bits.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=9mm,
+  blk/.style={draw=navy,thick,rounded corners=2pt,minimum height=11mm,minimum width=20mm,align=center,fill=navy!5},
+  sum/.style={draw=navy,thick,circle,minimum size=7mm,inner sep=0pt},
+  >=Stealth]
+  \node (in) {Data bits};
+  \node[blk,right=of in] (map) {Mapper};
+  \node[sum,right=12mm of map] (sum) {$+$};
+  \node[blk,right=12mm of sum] (dem) {Demapper};
+  \node[blk,right=of dem] (ber) {BER\\Calculator};
+  \node[above=9mm of sum] (n) {$n$ (AWGN, $\sigma^2=N_0/2$)};
+  \draw[->] (in) -- (map);
+  \draw[->] (map) -- node[above]{$x_k$} (sum);
+  \draw[->] (sum) -- node[above]{$y_k$} (dem);
+  \draw[->] (dem) -- node[above]{$\hat b_k$} (ber);
+  \draw[->] (n) -- (sum);
+  \draw[->] (in.south) -- ++(0,-12mm) -| node[pos=0.25,below]{$b_k$ (reference)} (ber.south);
+  \node[draw=navy,dashed,fit={(map)(sum)},inner sep=3mm,label={[navy]above:Channel}] {};
+\end{tikzpicture}
+\caption{Single-carrier communication system over an AWGN channel (baseband equivalent).}
+\label{fig:block}
+\end{figure}
+
+\section{Requirements Coverage}
+\label{sec:coverage}
+Table~\ref{tab:coverage} maps every requirement of the project sheet to the exact section, figure, table, and listing in this report where it is addressed.
+
+\begin{table}[H]
+\centering
+\caption{Project requirements and where they are covered.}
+\label{tab:coverage}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{|p{6.2cm}|p{4.2cm}|p{4.0cm}|}
+\hline
+\textbf{Requirement (project sheet)} & \textbf{Report} & \textbf{Code (Appendix~\ref{app:code})}\\
+\hline
+Mapper for BPSK, QPSK, 8PSK, BFSK, 16-QAM (Figure~2) & Sec.~\ref{sec:const}, \ref{sec:mapper}; Fig.~\ref{fig:consts} & Listing~\ref{lst:mapper}\\
+\hline
+AWGN channel generated with \texttt{randn} & Sec.~\ref{sec:model}, \ref{sec:awgn} & Listing~\ref{lst:awgn}\\
+\hline
+Demapper and BER calculator & Sec.~\ref{sec:demap} & Listing~\ref{lst:demapper}\\
+\hline
+All simulations on the baseband equivalent system, no carriers & Sec.~\ref{sec:model}, \ref{sec:bfsk_bb} & Listings~\ref{lst:main}--\ref{lst:bfsk}\\
+\hline
+BER vs.\ $\EbNo$ for the four schemes, with theoretical BER / tight bound on the same graph, with comments & Sec.~\ref{sec:ber_theory}, \ref{sec:ber_four}; Figs.~\ref{fig:ber_all}, \ref{fig:ber_each}; Tabs.~\ref{tab:req}, \ref{tab:ber_vals} & Listings~\ref{lst:main}, \ref{lst:theo}, \ref{lst:plots}\\
+\hline
+QPSK of Figure~2 vs.\ Figure~3 on the same graph, with comments & Sec.~\ref{sec:qpsk_ng}, \ref{sec:qpsk_cmp}; Fig.~\ref{fig:qpsk_cmp} & Listing~\ref{lst:qpsk}\\
+\hline
+BFSK: basis functions & Sec.~\ref{sec:bfsk_basis} & ---\\
+\hline
+BFSK: baseband equivalent signals and carrier frequency & Sec.~\ref{sec:bfsk_bb}; Fig.~\ref{fig:bfsk_wave} & Listing~\ref{lst:bfsk}\\
+\hline
+BFSK: simulated BER with theoretical curve & Sec.~\ref{sec:bfsk_ber}, \ref{sec:bfsk_res}; Fig.~\ref{fig:bfsk_ber} & Listing~\ref{lst:bfsk}\\
+\hline
+BFSK: simulated PSD from the baseband equivalent signal & Sec.~\ref{sec:bfsk_psd}, \ref{sec:bfsk_sim}, \ref{sec:bfsk_res}; Fig.~\ref{fig:bfsk_psd} & Listing~\ref{lst:bfsk}\\
+\hline
+\end{tabular}
+\end{table}
+
+% ==================================================================
+%  CHAPTER 2
+% ==================================================================
+\chapter{Theoretical Background \& Channel Model}
+
+\section{Baseband AWGN Model and \texorpdfstring{$\EbNo$}{Eb/N0} Scaling}
+\label{sec:model}
+Each symbol $x_k$ is a point of a (possibly complex) constellation. The channel adds noise, so the received sample is
+\begin{equation}
+  y_k = x_k + n_k, \qquad n_k = n_{I,k} + j\,n_{Q,k}, \qquad n_{I,k},\,n_{Q,k}\sim\mathcal{N}\!\left(0,\tfrac{N_0}{2}\right)
+  \label{eq:model}
+\end{equation}
+with independent real and imaginary parts. With $k=\log_2 M$ bits per symbol, the average symbol energy is $E_s=\mathbb{E}\!\left[|x_k|^2\right]$ and the bit energy is $E_b=E_s/k$. For a target $\EbNo$ (in dB) the simulation fixes the constellation (normalised to unit average symbol energy $E_s=1$, so $E_b=1/k$) and sets the noise level:
+\begin{equation}
+  \frac{E_b}{N_0}=10^{\,(\EbNo)_{\mathrm{dB}}/10}, \qquad
+  \sigma^2=\frac{N_0}{2}=\frac{E_b}{2\cdot 10^{\,(\EbNo)_{\mathrm{dB}}/10}}
+  \label{eq:sigma}
+\end{equation}
+so that the noise samples are generated as \texttt{sigma*(randn + 1j*randn)}. Because $E_b$ is computed from the constellation itself, all schemes are compared at the same energy per \emph{bit}. Note that for BPSK (real constellation on the $I$ axis), the imaginary noise component $n_{Q,k}$ cancels identically when comparing squared distances $|y_k - (\pm 1)|^2 = (y_{I,k} \mp 1)^2 + y_{Q,k}^2$, leaving the exact 1D BPSK decision statistic. Likewise, for orthogonal BFSK, the real and imaginary axes represent the two orthonormal basis functions $\phi_1(t)$ and $\phi_2(t)$, so \texttt{sigma*(randn + 1j*randn)} models the exact 2D noise vector $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \tfrac{N_0}{2}\mathbf{I}_2)$.
+
+\section{Constellations and Gray Mapping}
+\label{sec:const}
+Table~\ref{tab:const} summarises the constellations used. In the MATLAB implementation, each constellation is normalised by $1/\sqrt{E_s}$ so that every scheme operates at unit average symbol energy ($E_s=1$ and $E_b=1/k$), which preserves the exact distance-to-energy ratio $d_{\min}^2/E_b$. Gray coding makes neighbouring points differ in one bit, so a nearest-neighbour symbol error costs one bit error.
+
+\begin{table}[H]
+\centering
+\caption{Constellation parameters used in the simulation (unnormalised coordinates and invariant $d_{\min}^2/E_b$).}
+\label{tab:const}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|l|c|l|c|c|c|}
+\hline
+\textbf{Scheme} & $\boldsymbol{k}$ & \textbf{Points $x_k$} & $\boldsymbol{E_s}$ & $\boldsymbol{E_b=E_s/k}$ & $\boldsymbol{d_{\min}^2/E_b}$\\
+\hline
+BPSK & 1 & $\{-1,+1\}$ & 1 & 1 & 4\\
+\hline
+QPSK (Gray) & 2 & $\{\pm1\pm j\}$ & 2 & 1 & 4\\
+\hline
+QPSK (Fig.~3) & 2 & $\{\pm1\pm j\}$, non-Gray & 2 & 1 & 4\\
+\hline
+8PSK & 3 & $e^{j\pi m/4},\ m=0,\dots,7$ & 1 & $1/3$ & $12\sin^2(\pi/8)\approx1.757$\\
+\hline
+16-QAM & 4 & $\{\pm1,\pm3\}+j\{\pm1,\pm3\}$ & 10 & 2.5 & 1.6\\
+\hline
+BFSK & 1 & $\sqrt{E_b}\,\{\mathbf e_1,\mathbf e_2\}$ (orthogonal) & $E_b$ & $E_b$ & 2\\
+\hline
+\end{tabular}
+\end{table}
+
+The bit-to-symbol maps follow the project sheet (Figure~2 and Figure~3):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{BPSK:} $x_k=2b_0-1$ ($0 \mapsto -1$, $1 \mapsto +1$).
+  \item \textbf{QPSK (Gray):} $b_0$ on the in-phase axis and $b_1$ on the quadrature axis, $x_k=\frac{1}{\sqrt{2}}\big[(2b_0-1)+j(2b_1-1)\big]$. Quadrants: $01$ top-left, $11$ top-right, $00$ bottom-left, $10$ bottom-right.
+  \item \textbf{QPSK (Fig.~3):} $01$ top-left, $10$ top-right, $00$ bottom-left, $11$ bottom-right. This is not a Gray map: the two horizontal neighbours $01\!\leftrightarrow\!10$ and $00\!\leftrightarrow\!11$ differ in both bits.
+  \item \textbf{8PSK (Gray):} $m=0,\dots,7$ at angle $m\pi/4$ carries $000,001,011,010,110,111,101,100$ respectively.
+  \item \textbf{16-QAM (Gray):} each axis uses 4-PAM, $00\to-3,\ 01\to-1,\ 11\to+1,\ 10\to+3$, with $(b_0b_1)$ on $I$ and $(b_2b_3)$ on $Q$:
+  $I_k=(2b_0-1)(3-2b_1)$, $Q_k=(2b_2-1)(3-2b_3)$, normalised by $\sqrt{10}$.
+  \item \textbf{BFSK:} bit $0\to\mathbf s_1=[\sqrt{E_b},0]^T$ and bit $1\to\mathbf s_2=[0,\sqrt{E_b}]^T$ (orthogonal signal space, Section~\ref{sec:bfsk}).
+\end{itemize}
+
+\section{Theoretical BER}
+\label{sec:ber_theory}
+Detection is minimum-distance (maximum likelihood in AWGN). For a constellation with $N_{d}$ nearest neighbours at distance $d_{\min}$, the nearest-neighbour (union-bound) approximation is
+\begin{equation}
+  P_s \approx N_{d}\,\Q\!\left(\frac{d_{\min}}{\sqrt{2N_0}}\right), \qquad \Q(x)=\tfrac12\erfc\!\left(\tfrac{x}{\sqrt2}\right)
+  \label{eq:ub}
+\end{equation}
+and with Gray mapping $P_b\approx P_s/k$. The BPSK, QPSK (both mappings) and BFSK expressions below are \emph{exact}; the 8PSK and 16-QAM expressions are nearest-neighbour approximations. These are asymptotically tight, though not guaranteed upper bounds at very low $\EbNo$, where non-nearest-neighbour errors matter (see the $0$~dB entry of 8PSK in Table~\ref{tab:ber_vals}).
+
+\subsection{BPSK}
+The decision statistic is $x_1\sim\mathcal N(\pm\sqrt{E_b},N_0/2)$ and the threshold is 0, so
+\begin{equation}
+  P_{b,\mathrm{BPSK}}=\Q\!\left(\sqrt{\tfrac{2E_b}{N_0}}\right)=\tfrac12\erfc\!\left(\sqrt{\tfrac{E_b}{N_0}}\right)
+  \label{eq:bpsk}
+\end{equation}
+
+\subsection{QPSK (Gray)}
+QPSK is two independent BPSK streams on orthogonal axes, each with energy $E_b$ per bit. The per-axis error probability is $p=\Q\!\big(\sqrt{2E_b/N_0}\big)$, so the bit error rate equals BPSK:
+\begin{equation}
+  P_{b,\mathrm{QPSK}}=p=\tfrac12\erfc\!\left(\sqrt{\tfrac{E_b}{N_0}}\right),\qquad
+  P_{s}=2p-p^2
+  \label{eq:qpsk}
+\end{equation}
+
+\subsection{QPSK with the Mapping of Figure~3}
+\label{sec:qpsk_ng}
+The decision regions are the same four quadrants, so the symbol error probability is unchanged ($P_s=2p-p^2$). Only the bit labelling changes. From any transmitted point, a symbol error goes to one of three neighbours:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccc}
+\toprule
+Error event & Probability & Bit errors & Contribution\\
+\midrule
+Horizontal neighbour (flip $\Phi_1$ sign) & $p(1-p)$ & 2 & $2p(1-p)$\\
+Vertical neighbour (flip $\Phi_2$ sign) & $p(1-p)$ & 1 & $p(1-p)$\\
+Diagonal neighbour (both flip) & $p^2$ & 1 & $p^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+By the symmetry of the constellation, all four transmitted points give the same result. The expected number of bit errors per symbol is $3p-2p^2$, so over $k=2$ bits:
+\begin{equation}
+  P_{b,\mathrm{QPSK\,(Fig.\,3)}}=\tfrac12\left(3p-2p^2\right)=\tfrac32\,p-p^2\;\approx\;1.5\,P_{b,\mathrm{Gray}}\quad(\text{high SNR})
+  \label{eq:qpsk_ng}
+\end{equation}
+At a fixed BER this is a horizontal penalty of only about $0.2$~dB near $10^{-4}$--$10^{-5}$, because the curve is steep.
+
+\subsection{8PSK (Gray)}
+The points lie on a circle of radius $\sqrt{E_s}$, so each symbol has $N_d=2$ nearest neighbours at distance $d_{\min}=2\sqrt{E_s}\sin(\pi/8)$, with $E_s=3E_b$. Using \eqref{eq:ub} and $P_b\approx P_s/3$:
+\begin{equation}
+  P_{b,\mathrm{8PSK}}\approx\tfrac23\Q\!\left(\sqrt{\tfrac{6E_b}{N_0}}\,\sin\tfrac{\pi}{8}\right)=\tfrac13\erfc\!\left(\sqrt{\tfrac{3E_b}{N_0}}\,\sin\tfrac{\pi}{8}\right)
+  \label{eq:8psk}
+\end{equation}
+
+\subsection{16-QAM (Gray)}
+In the square 16-QAM constellation ($4$ corner points with $2$ nearest neighbours, $8$ outer-edge points with $3$, and $4$ interior points with $4$), the average number of nearest neighbours is $\bar{N}_d=(4\cdot 2+8\cdot 3+4\cdot 4)/16=3$. With unnormalised $d_{\min}=2$, $E_s=10$ and $E_b=2.5$, we have $\frac{d_{\min}}{\sqrt{2N_0}}=\sqrt{\frac{2}{N_0}}=\sqrt{\frac{4E_b}{5N_0}}$. With $P_s\approx 3\Q(\sqrt{4E_b/(5N_0)})$ and $P_b\approx P_s/4$, this gives:
+\begin{equation}
+  P_{b,\mathrm{16QAM}}\approx\tfrac34\Q\!\left(\sqrt{\tfrac{4E_b}{5N_0}}\right)=\tfrac38\erfc\!\left(\sqrt{\tfrac{2E_b}{5N_0}}\right)
+  \label{eq:16qam}
+\end{equation}
+This is a tight approximation from moderate SNR upward.
+
+\subsection{Summary}
+Table~\ref{tab:ber} lists the formulas. The last column is the asymptotic $\EbNo$ penalty relative to BPSK, from the exponent $d_{\min}^2/E_b$ in Table~\ref{tab:const}: $10\log_{10}\!\big(4/(d_{\min}^2/E_b)\big)$.
+
+\begin{table}[H]
+\centering
+\caption{Theoretical BER over AWGN ($\gamma=E_b/N_0$).}
+\label{tab:ber}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Scheme} & \textbf{BER} & \textbf{Asymptotic Penalty vs.\ BPSK}\\
+\hline
+BPSK & $\frac12\erfc\!\left(\sqrt{\gamma}\right)$ & 0 dB\\
+\hline
+QPSK (Gray) & $\frac12\erfc\!\left(\sqrt{\gamma}\right)$ & 0 dB\\
+\hline
+QPSK (Fig.~3) & $\frac32\,\Q\!\left(\sqrt{2\gamma}\right)-\Q^2\!\left(\sqrt{2\gamma}\right)$ & $\approx0.2$ dB\\
+\hline
+8PSK & $\frac13\erfc\!\left(\sqrt{3\gamma}\,\sin\frac{\pi}{8}\right)$ & $\approx3.6$ dB\\
+\hline
+16-QAM & $\frac38\erfc\!\left(\sqrt{\frac{2\gamma}{5}}\right)$ & $\approx4.0$ dB\\
+\hline
+BFSK (coherent) & $\frac12\erfc\!\left(\sqrt{\frac{\gamma}{2}}\right)$ & 3.0 dB\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Coherent BFSK}
+\label{sec:bfsk}
+The BFSK signal set is
+\begin{equation}
+  s_i(t)=
+  \begin{cases}
+    \sqrt{\dfrac{2E_b}{T_b}}\cos(2\pi f_i t), & 0\le t\le T_b,\\
+    0, & \text{otherwise},
+  \end{cases}
+  \qquad f_i=\frac{n_c+i}{T_b},\quad i=1,2
+  \label{eq:bfsk}
+\end{equation}
+Bit $0$ is sent as $s_1(t)$ and bit $1$ as $s_2(t)$.
+
+\subsection{Basis Functions}
+\label{sec:bfsk_basis}
+Since $f_2-f_1=1/T_b$ and both frequencies fit an integer number of cycles in $T_b$ (for $n_c\in\mathbb{Z}$, or in the high-frequency regime $f_1+f_2\gg 1/T_b$), the two tones are orthogonal over one bit:
+\begin{equation*}
+  \int_0^{T_b}\cos(2\pi f_1 t)\cos(2\pi f_2 t)\,dt
+  =\frac{1}{2}\int_0^{T_b}\!\big[\cos\!\left(2\pi(f_2-f_1)t\right)+\cos\!\left(2\pi(f_1+f_2)t\right)\big]\,dt = 0
+\end{equation*}
+Normalising each tone to unit energy over $[0,T_b]$ gives the orthonormal basis functions:
+\begin{equation}
+  \phi_i(t)=\sqrt{\tfrac{2}{T_b}}\cos(2\pi f_i t),\quad 0\le t\le T_b,\ i=1,2, \qquad s_i(t)=\sqrt{E_b}\,\phi_i(t)
+  \label{eq:bfsk_basis}
+\end{equation}
+with $\int_0^{T_b}\phi_i(t)\phi_j(t)\,dt=\delta_{ij}$. The signal space is two-dimensional with vectors $\mathbf s_1=[\sqrt{E_b},0]^T$ and $\mathbf s_2=[0,\sqrt{E_b}]^T$, and $d_{\min}=\|\mathbf s_1-\mathbf s_2\|=\sqrt{2E_b}$.
+
+\subsection{Baseband Equivalent Signals}
+\label{sec:bfsk_bb}
+Choose the carrier at the exact midpoint of the two tones, $f_c=\frac{f_1+f_2}{2}=(n_c+1.5)/T_b$, so that $f_{1,2}=f_c\mp\frac{1}{2T_b}$. Writing $s_i(t)=\mathrm{Re}\{s_{i,bb}(t)\,e^{j2\pi f_c t}\}$ gives
+\begin{equation}
+  s_{1,bb}(t)=\sqrt{\tfrac{2E_b}{T_b}}\,e^{-j\pi t/T_b},\qquad
+  s_{2,bb}(t)=\sqrt{\tfrac{2E_b}{T_b}}\,e^{+j\pi t/T_b},\qquad 0\le t\le T_b
+  \label{eq:bfsk_bb}
+\end{equation}
+Choosing the midpoint carrier centers the baseband spectrum symmetrically around $f=0$ (minimising the required sampling rate) and yields Sunde's continuous-phase FSK with modulation index $h=\Delta f\,T_b=1$. The two baseband signals are orthogonal, $\mathrm{Re}\!\int_0^{T_b}s_{1,bb}s_{2,bb}^*\,dt=0$. For the BER simulation the receiver correlates with each tone and the system reduces to the signal-space model $\mathbf z=\mathbf s_i+\mathbf w$, $\mathbf w\sim\mathcal N(\mathbf 0,\tfrac{N_0}{2}\mathbf I_2)$.
+
+\subsection{BER}
+\label{sec:bfsk_ber}
+The detector picks the larger correlator output. An error occurs when $z_2-z_1>0$ given $s_1$, with $z_1\sim\mathcal N(\sqrt{E_b},N_0/2)$ and $z_2\sim\mathcal N(0,N_0/2)$ independent, so $z_2-z_1\sim\mathcal N(-\sqrt{E_b},N_0)$:
+\begin{equation}
+  P_{b,\mathrm{BFSK}}=\Q\!\left(\sqrt{\tfrac{E_b}{N_0}}\right)=\tfrac12\erfc\!\left(\sqrt{\tfrac{E_b}{2N_0}}\right)
+  \label{eq:bfsk_ber}
+\end{equation}
+This is 3.0~dB worse than BPSK because $d_{\min}^2=2E_b$ instead of $4E_b$.
+
+\subsection{Power Spectral Density}
+\label{sec:bfsk_psd}
+With the midpoint carrier, the baseband waveform across bits $k\in\mathbb{Z}$ is $s_{bb}(t)=A\,e^{j\pi b_k t/T_b}$ on $kT_b\le t<(k+1)T_b$, with $A=\sqrt{2E_b/T_b}$ and i.i.d.\ equiprobable $b_k=\pm1$. The phase is continuous at bit boundaries, because $e^{\pm j\pi k}=(-1)^k$ regardless of $b_k$. Expanding via Euler's formula ($\cos(\pi b_k t/T_b)=\cos(\pi t/T_b)$ and $\sin(\pi b_k t/T_b)=b_k\sin(\pi t/T_b)$) splits $s_{bb}(t)$ into its periodic mean and random-sign half-sine pulses:
+\begin{equation}
+  s_{bb}(t)=\underbrace{A\cos\!\left(\tfrac{\pi t}{T_b}\right)}_{\text{periodic mean}}+\;j\,\underbrace{A\,b_k\sin\!\left(\tfrac{\pi t}{T_b}\right)}_{\text{random-sign half-sine pulses}}
+\end{equation}
+where on bit interval $k$ ($t=kT_b+\tau$, $0\le\tau<T_b$), $b_k\sin(\pi t/T_b)=c_k\sin(\pi\tau/T_b)$ with effective i.i.d.\ sign $c_k=(-1)^k b_k\in\{\pm 1\}$. Taking the autocorrelation and Fourier transform gives the baseband PSD as discrete spectral lines plus a continuous part:
+\begin{equation}
+  S_{bb}(f)=\frac{E_b}{2T_b}\left[\delta\!\left(f-\tfrac{1}{2T_b}\right)+\delta\!\left(f+\tfrac{1}{2T_b}\right)\right]
+  +\frac{8E_b}{\pi^2}\,\frac{\cos^2(\pi fT_b)}{\left(1-4f^2T_b^2\right)^2}
+  \label{eq:psd}
+\end{equation}
+The lines sit at the two tone offsets $\pm1/(2T_b)$ and carry half of the total complex baseband power $2E_b/T_b$ (corresponding to passband PSD $S_s(f)=\frac{1}{4}[S_{bb}(f-f_c)+S_{bb}(-f-f_c)]$). The continuous part is the energy spectrum of one half-sine pulse divided by $T_b$ (since $c_k$ are independent and zero-mean, there are no cross terms). The simulated PSD (Section~\ref{sec:bfsk_sim}) is checked against \eqref{eq:psd}.
+
+% ==================================================================
+%  CHAPTER 3
+% ==================================================================
+\chapter{System Design \& Simulation Implementation}
+This chapter describes the modular MATLAB implementation of the blocks in Figure~\ref{fig:block}. All simulations use the baseband equivalent model, with each functional block separated into its own file and coordinated by \texttt{main.m} and \texttt{plots.m}. The full source of every file is listed in Appendix~\ref{app:code}. To reproduce all results, run \texttt{main.m}, which executes every simulation, saves \texttt{all\_results\_part1.mat} and then calls \texttt{plots.m}.
+
+\section{Simulation Parameters}
+Table~\ref{tab:params} lists the exact Monte Carlo simulation parameters used across all runs. Choosing $N = 1.2 \times 10^6$ bits per $\EbNo$ point ensures divisibility by $\mathrm{lcm}(1,2,3,4) = 12$ for all constellations while providing reliable statistics down to $\mathrm{BER} \approx 10^{-5}$.
+
+\begin{table}[H]
+\centering
+\caption{Monte Carlo simulation parameters.}
+\label{tab:params}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Parameter} & \textbf{Value}\\
+\hline
+Number of bits per $\EbNo$ point & $N = 1.20 \times 10^6$ ($1{,}200{,}000$ bits, multiple of 12)\\
+\hline
+$\EbNo$ sweep range & $-2$~dB to $15$~dB (step $1$~dB)\\
+\hline
+Constellation snapshots & $5$~dB and $15$~dB ($3{,}000$ symbols per scheme)\\
+\hline
+BFSK PSD length / samples per bit / $T_b$ & $20{,}000$ bits / $N_s = 16$ samples/bit / $T_b = 1.0$~s\\
+\hline
+Random seed & \texttt{rng(42)}\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Block 1 --- Mapper}
+\label{sec:mapper}
+The bit stream is reshaped into groups of $k$ bits, converted to decimal symbol indices via vectorized bit weights $2^{k-1:-1:0}$ (avoiding any Communications Toolbox dependency), and mapped to unit-energy ($E_s = 1$) complex constellation points according to Section~\ref{sec:const}. Each constellation is stored as a lookup table indexed by $\mathrm{decimal}(b_0\dots b_{k-1})+1$, and the same table is returned to the demapper. Figure~\ref{fig:consts} shows the implemented constellations with their bit labels; the code is in Listing~\ref{lst:mapper}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,>=Stealth]
+  \draw[->,gray] (-1.7,0)--(1.7,0) node[right,font=\scriptsize]{$I$};
+  \draw[->,gray] (0,-1.5)--(0,1.5) node[above,font=\scriptsize]{$Q$};
+  \foreach \x/\b in {-1/0,1/1}{\fill[navy] (\x,0) circle (2pt); \node[below,font=\scriptsize] at (\x,-0.1) {\b};}
+\end{tikzpicture}
+\caption{BPSK}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,>=Stealth]
+  \draw[->,gray] (-1.7,0)--(1.7,0) node[right,font=\scriptsize]{$I$};
+  \draw[->,gray] (0,-1.7)--(0,1.7) node[above,font=\scriptsize]{$Q$};
+  \foreach \x/\y/\b in {-1/1/01,1/1/11,-1/-1/00,1/-1/10}{\fill[navy] (\x,\y) circle (2pt); \node[font=\scriptsize,above right=-1pt] at (\x,\y) {\b};}
+\end{tikzpicture}
+\caption{QPSK (Gray)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,>=Stealth]
+  \draw[->,gray] (-1.7,0)--(1.7,0) node[right,font=\scriptsize]{$\Phi_1$};
+  \draw[->,gray] (0,-1.7)--(0,1.7) node[above,font=\scriptsize]{$\Phi_2$};
+  \foreach \x/\y/\b in {-1/1/01,1/1/10,-1/-1/00,1/-1/11}{\fill[navy] (\x,\y) circle (2pt); \node[font=\scriptsize,above right=-1pt] at (\x,\y) {\b};}
+\end{tikzpicture}
+\caption{QPSK (Fig.~3 mapping)}
+\end{subfigure}
+
+\vspace{4mm}
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.25,>=Stealth]
+  \draw[->,gray] (-1.5,0)--(1.5,0) node[right,font=\scriptsize]{$I$};
+  \draw[->,gray] (0,-1.5)--(0,1.5) node[above,font=\scriptsize]{$Q$};
+  \draw[gray!60] (0,0) circle (1);
+  \foreach \m/\b in {0/000,1/001,2/011,3/010,4/110,5/111,6/101,7/100}{
+    \fill[navy] ({cos(45*\m)},{sin(45*\m)}) circle (1.6pt);
+    \node[font=\scriptsize] at ({1.28*cos(45*\m)},{1.28*sin(45*\m)}) {\b};}
+\end{tikzpicture}
+\caption{8PSK (Gray)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.6,>=Stealth]
+  \draw[->,gray] (-0.4,0)--(1.5,0) node[right,font=\scriptsize]{$\phi_1$};
+  \draw[->,gray] (0,-0.4)--(0,1.5) node[above,font=\scriptsize]{$\phi_2$};
+  \fill[navy] (1,0) circle (1.6pt) node[below,font=\scriptsize]{$0:\ \mathbf s_1=[\sqrt{E_b},0]$};
+  \fill[navy] (0,1) circle (1.6pt) node[left,font=\scriptsize]{$1:\ \mathbf s_2=[0,\sqrt{E_b}]$};
+  \draw[dashed,gray] (1,0)--(0,1) node[midway,above right,font=\scriptsize]{$d_{\min}=\sqrt{2E_b}$};
+\end{tikzpicture}
+\caption{BFSK (orthogonal signal space)}
+\end{subfigure}
+
+\vspace{4mm}
+\begin{subfigure}[b]{0.70\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+  \draw[->,gray] (-4.6,0)--(4.8,0) node[right,font=\scriptsize]{$I$};
+  \draw[->,gray] (0,-4.6)--(0,4.6) node[above,font=\scriptsize]{$Q$};
+  \foreach \i/\bi in {-3/00,-1/01,1/11,3/10}{
+    \foreach \q/\bq in {-3/00,-1/01,1/11,3/10}{
+      \fill[navy] (\i,\q) circle (2pt);
+      \node[font=\tiny,above=1pt] at (\i,\q) {\bi\bq};}}
+\end{tikzpicture}
+\caption{16-QAM (Gray), labels $b_0b_1b_2b_3$}
+\end{subfigure}
+\caption{Constellations and bit labels implemented in the mapper.}
+\label{fig:consts}
+\end{figure}
+
+\section{Block 2 --- AWGN Channel}
+\label{sec:awgn}
+Because \texttt{mapper.m} normalises every constellation to $E_s = 1$, the bit energy is $E_b = 1/k$ and the noise standard deviation per real dimension is $\sigma = \sqrt{N_0/2}$ with $N_0 = E_b / 10^{(\EbNo)_{\mathrm{dB}}/10}$, directly implementing \eqref{eq:sigma} using MATLAB's \texttt{randn} (Listing~\ref{lst:awgn}). Independent Gaussian noise is generated for the real and imaginary components and added to the transmitted symbols.
+
+\section{Block 3 --- Demapper and BER Calculator}
+\label{sec:demap}
+The demapper implements universal Maximum Likelihood (Minimum Euclidean Distance) detection across all schemes without loops over symbols. For every received sample $y_k$, it computes the squared Euclidean distance $|y_k - s_m|^2$ to all $M$ points in the constellation lookup table returned by \texttt{mapper.m}, selects the nearest point, and recovers its $k$ bits via \texttt{bitget} (Listing~\ref{lst:demapper}). This yields the same decision regions as analytical threshold/sector detectors while keeping a single unified function for BPSK, Gray QPSK, non-Gray QPSK, 8PSK, 16-QAM, and orthogonal BFSK. The BER calculator is \texttt{mean(tx\_bits \textasciitilde= rx\_bits)} inside the master script (Listing~\ref{lst:main}), which runs the chain of Figure~\ref{fig:block} for each scheme and each $\EbNo$ point.
+
+\section{BFSK Simulation and PSD Estimation}
+\label{sec:bfsk_sim}
+For BER evaluation, coherent orthogonal BFSK uses the signal-space representation $\mathbf s_1 = [1, 0]$ and $\mathbf s_2 = [0, 1]$ (stored as the complex numbers $1$ and $j$) through \texttt{mapper.m}, \texttt{awgn\_channel.m}, and \texttt{demapper.m}. For PSD and waveform analysis, the baseband equivalent signal of \eqref{eq:bfsk_bb} is generated at $N_s = 16$ samples per bit ($T_b = 1\text{ s}$, $f_s = 16\text{ Hz}$, $f_{\mathrm{dev}} = 1/(2T_b)$) over $20{,}000$ random bits (Listing~\ref{lst:bfsk}). The two-sided centered PSD is estimated with Welch's method (\texttt{pwelch} with a 512-point Hamming window, 50\% overlap, and 4096-point FFT) and overlaid with the theoretical continuous PSD of \eqref{eq:psd} (resolving the removable $0/0$ singularity at $fT_b = \pm 0.5$ to $E_b/2$). Because an ideal spectral line is an impulse, the Welch estimate shows each line as a finite peak whose height is set by the window's resolution bandwidth (Section~\ref{sec:bfsk_res}).
+
+% ==================================================================
+%  CHAPTER 4
+% ==================================================================
+\chapter{Results \& Performance Analysis}
+
+\section{Noisy Constellations}
+\label{sec:noisy}
+Figure~\ref{fig:rx_consts} shows $3{,}000$ received baseband symbols for BPSK, QPSK, 8PSK, and 16-QAM at $\EbNo = 5$~dB (top row) and $\EbNo = 15$~dB (bottom row). At $5$~dB, the Gaussian noise clouds overlap considerably across adjacent decision regions---most severely in 8PSK and 16-QAM where $d_{\min}$ is smallest. At $15$~dB, all clusters tighten well inside their decision boundaries, yielding near-error-free detection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Received_Constellations.png}
+\caption{Received constellations over AWGN at $\EbNo = 5$~dB (top) and $\EbNo = 15$~dB (bottom), plotted over ideal unit-energy constellation points.}
+\label{fig:rx_consts}
+\end{figure}
+
+\section{BER of the Four Schemes}
+\label{sec:ber_four}
+\begin{qbox}
+\textbf{Task.} \emph{Plot BER vs.\ $\EbNo$ for BPSK, QPSK, 8PSK and 16-QAM. On the same graph, draw the theoretical BER or a tight upper bound for each scheme. Comment on the results.}
+\end{qbox}
+
+Figure~\ref{fig:ber_all} presents the combined BER versus $\EbNo$ curves for BPSK, QPSK, 8PSK, 16-QAM, and coherent BFSK, comparing Monte Carlo simulation markers against the theoretical curves from Table~\ref{tab:ber}. For detailed inspection, Figure~\ref{fig:ber_each} displays each of the four primary schemes individually.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Baseband AWGN BER Performance.png}
+\caption{Simulated and theoretical BER of BPSK, QPSK, 8PSK, 16-QAM, and BFSK over AWGN.}
+\label{fig:ber_all}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{BER_BPSK.png}
+  \caption{BPSK}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{BER_QPSK.png}
+  \caption{QPSK (Gray)}
+\end{subfigure}
+
+\vspace{3mm}
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{BER_8PSK.png}
+  \caption{8PSK}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{BER_16QAM.png}
+  \caption{16-QAM}
+\end{subfigure}
+\caption{Per-scheme BER: simulation versus theory for BPSK, QPSK, 8PSK, and 16-QAM.}
+\label{fig:ber_each}
+\end{figure}
+
+Table~\ref{tab:req} gives the $\EbNo$ needed for a target BER of $10^{-4}$, obtained via log-linear interpolation of the simulated curves and inversion of the theoretical expressions in Table~\ref{tab:ber}. Table~\ref{tab:ber_vals} provides a numerical comparison of simulated and theoretical BER at selected $\EbNo$ points.
+
+\begin{table}[H]
+\centering
+\caption{Required $\EbNo$ for BER $=10^{-4}$ over AWGN.}
+\label{tab:req}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Scheme} & \textbf{Theory (dB)} & \textbf{Simulation (dB)} & \textbf{Penalty vs.\ BPSK at $10^{-4}$ (dB)}\\
+\hline
+BPSK & 8.40 & 8.41 & 0.0\\
+\hline
+QPSK (Gray) & 8.40 & 8.35 & 0.0\\
+\hline
+QPSK (Fig.~3) & 8.63 & 8.51 & 0.2\\
+\hline
+8PSK & 11.72 & 11.71 & 3.3\\
+\hline
+16-QAM & 12.20 & 12.20 & 3.8\\
+\hline
+BFSK & 11.41 & 11.33 & 3.0\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Simulated versus theoretical BER at selected $\EbNo$ points ($N = 1.2 \times 10^6$ bits). Entries printed as \texttt{0.0000} are below $5\times10^{-5}$ (e.g.\ the theoretical BPSK BER at $10$~dB is $3.9\times10^{-6}$) and are visible on the log-scale plots.}
+\label{tab:ber_vals}
+\renewcommand{\arraystretch}{1.3}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$\boldsymbol{\EbNo}$ & \textbf{BPSK} & \textbf{QPSK} & \textbf{8PSK} & \textbf{16-QAM} & \textbf{BFSK}\\
+\textbf{(dB)} & \textbf{Sim / Theo} & \textbf{Sim / Theo} & \textbf{Sim / Theo} & \textbf{Sim / Theo} & \textbf{Sim / Theo}\\
+\hline
+0  & 0.0787 / 0.0786 & 0.0788 / 0.0786 & 0.1229 / 0.1162 & 0.1407 / 0.1392 & 0.1589 / 0.1587\\
+\hline
+2  & 0.0372 / 0.0375 & 0.0377 / 0.0375 & 0.0805 / 0.0793 & 0.0971 / 0.0976 & 0.1039 / 0.1040\\
+\hline
+4  & 0.0126 / 0.0125 & 0.0126 / 0.0125 & 0.0459 / 0.0458 & 0.0589 / 0.0586 & 0.0565 / 0.0565\\
+\hline
+6  & 0.0023 / 0.0024 & 0.0024 / 0.0024 & 0.0205 / 0.0205 & 0.0280 / 0.0279 & 0.0231 / 0.0230\\
+\hline
+8  & 0.0002 / 0.0002 & 0.0002 / 0.0002 & 0.0062 / 0.0062 & 0.0091 / 0.0092 & 0.0060 / 0.0060\\
+\hline
+10 & 0.0000 / 0.0000 & 0.0000 / 0.0000 & 0.0010 / 0.0010 & 0.0017 / 0.0018 & 0.0008 / 0.0008\\
+\hline
+12 & 0.0000 / 0.0000 & 0.0000 / 0.0000 & 0.0001 / 0.0001 & 0.0001 / 0.0001 & 0.0000 / 0.0000\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Discussion}
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{BPSK and QPSK coincide.} QPSK carries two bits per symbol on orthogonal axes, each seeing the same noise and the same $E_b$ as BPSK. In Figure~\ref{fig:ber_all} and Table~\ref{tab:req}, both require $8.40$~dB theoretically ($8.41$~dB and $8.35$~dB simulated) at $\mathrm{BER} = 10^{-4}$, confirming that QPSK doubles the bit rate for the same BER and $\EbNo$.
+  \item \textbf{Higher order costs power.} Packing $M$ points into the same signal space shrinks $d_{\min}^2/E_b$ (Table~\ref{tab:const}): at $\mathrm{BER} = 10^{-4}$, 8PSK requires $11.71$~dB ($+3.3$~dB over BPSK) and 16-QAM requires $12.20$~dB ($+3.8$~dB over BPSK), approaching their asymptotic penalties of $3.6$~dB and $4.0$~dB at higher SNR. The price is paid for a gain in spectral efficiency of $3$ and $4$ bits/symbol.
+  \item \textbf{8PSK versus 16-QAM.} 8PSK has the larger $d_{\min}^2/E_b$ ($1.76$ vs.\ $1.60$) and therefore outperforms 16-QAM by roughly $0.49$~dB at $\mathrm{BER} = 10^{-4}$, while 16-QAM packs $4$ bits per symbol instead of $3$ by exploiting both amplitude and phase dimensions.
+  \item \textbf{Theory matches simulation.} Across all schemes, the simulated $\EbNo$ at $\mathrm{BER}=10^{-4}$ is within $0.12$~dB of theory (within $0.08$~dB for every scheme except non-Gray QPSK; Table~\ref{tab:req}). The small remaining differences come from the finite number of errors (about $120$ errors at $10^{-4}$ with $1.2\times10^6$ bits) and from reading the simulated curve by log-linear interpolation on a $1$~dB grid, which reads slightly low because the curve is concave on a log scale.
+  \item \textbf{Low and high SNR limits.} At very low $\EbNo$ (e.g., $0$~dB for 8PSK), the simulated BER ($0.1229$) slightly exceeds the nearest-neighbour approximation ($0.1162$) because non-nearest-neighbour symbol errors, ignored by the approximation, become significant. With $N = 1.2 \times 10^6$ bits per point, the lowest reliable simulated BER is approximately $10^{-5}$ (around $9$~dB for BPSK/QPSK, $12$~dB for BFSK, and $13$~dB for 8PSK/16-QAM), beyond which fewer than ten bit errors occur or the measured count drops to zero.
+\end{itemize}
+
+\section{QPSK: Gray Mapping versus Figure~3 Mapping}
+\label{sec:qpsk_cmp}
+\begin{qbox}
+\textbf{Task.} \emph{Plot the BER vs.\ $\EbNo$ for the QPSK case of Figure~2 and the case of Figure~3 on the same graph and comment on your findings.}
+\end{qbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{QPSK Bit Mapping Comparison.png}
+\caption{BER of QPSK with the Gray mapping (Figure~2) and the non-Gray mapping (Figure~3).}
+\label{fig:qpsk_cmp}
+\end{figure}
+
+The two mappings have identical decision regions and identical symbol error probability $P_s=2p-p^2$. They differ only in how bits are assigned to the quadrants. In the Figure~3 mapping, a horizontal error flips both bits, so
+\begin{equation*}
+  P_b^{\text{Fig.\,3}}=\tfrac32\,p-p^2 \quad\text{vs.}\quad P_b^{\text{Gray}}=p,
+\end{equation*}
+a BER ratio approaching $1.5$ at high SNR. Figure~\ref{fig:qpsk_cmp} confirms this behaviour: the simulated markers lie on both analytical curves across the entire sweep, and at $\mathrm{BER} = 10^{-4}$ the non-Gray mapping requires $8.51$~dB versus $8.35$~dB for Gray coding (a simulated penalty of $0.16$~dB, close to the $0.23$~dB theoretical gap $8.63-8.40$~dB; the difference is within the statistical and interpolation accuracy discussed in Section~\ref{sec:ber_four}). The same random bits are used for both mappings, so the comparison is fair. Gray mapping is therefore strictly superior at zero extra power or bandwidth cost.
+
+\section{BFSK Results}
+\label{sec:bfsk_res}
+\begin{qbox}
+\textbf{Task.} \emph{(i) Basis functions of the signal set; (ii) baseband equivalent signals and carrier frequency; (iii) BER curve with theory; (iv) simulated PSD.}
+\end{qbox}
+
+The basis functions \eqref{eq:bfsk_basis} and the baseband equivalent signals \eqref{eq:bfsk_bb} (with $f_c=(n_c+1.5)/T_b$) are derived in Section~\ref{sec:bfsk}. Figure~\ref{fig:bfsk_wave} illustrates the resulting baseband equivalent waveform $s_{bb}(t) = \mathrm{Re}\{s_{bb}(t)\} + j\,\mathrm{Im}\{s_{bb}(t)\}$ (labelled $g(t)$ in the figure) for an 8-bit sequence (\texttt{1 0 0 0 1 1 1 0}), where bit $0$ selects $s_{1,bb}$ (frequency offset $-1/(2T_b)$) and bit $1$ selects $s_{2,bb}$ ($+1/(2T_b)$). The figure clearly shows the continuous phase at bit transitions, the periodic cosine in-phase component, and the bit-polarity-modulated half-sine quadrature component.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{BFSK_baseband.png}
+\caption{BFSK baseband equivalent time-domain waveform (in-phase and quadrature components) and corresponding input bit stream.}
+\label{fig:bfsk_wave}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Coherent Orthogonal BFSK BER.png}
+\caption{BFSK BER over AWGN: simulation versus theory $Q(\sqrt{\EbNo})$.}
+\label{fig:bfsk_ber}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Baseband Equivalent BFSK_PSD.png}
+\caption{Simulated Welch PSD of the BFSK baseband equivalent signal overlaid with the theoretical continuous PSD \eqref{eq:psd} and discrete tone frequencies $f = \pm 1/(2T_b)$.}
+\label{fig:bfsk_psd}
+\end{figure}
+
+\textbf{BER.} Figure~\ref{fig:bfsk_ber} shows agreement between simulation and $Q(\sqrt{\EbNo})$ down to $\mathrm{BER} \approx 3 \times 10^{-5}$ at $12$~dB. At $\mathrm{BER} = 10^{-4}$, BFSK requires $11.33$~dB simulated ($11.41$~dB theoretical), sitting $3.0$~dB to the right of BPSK ($8.40$~dB), as predicted by $d_{\min}^2=2E_b$ versus $4E_b$ for antipodal BPSK.
+
+\textbf{PSD.} Figure~\ref{fig:bfsk_psd} confirms the theoretical spectrum \eqref{eq:psd}: the Welch estimate matches the continuous spectral envelope closely across the main lobe and sidelobes (with nulls at $fT_b = \pm 1.5, \pm 2.5, \pm 3.5$ and rapid $1/f^4$ sidelobe roll-off), while two narrow peaks of about $+10.5$~dB/Hz appear precisely at the two baseband tone frequencies $f = \pm 1/(2T_b)$ ($fT_b = \pm 0.5$). These peaks are the spectral lines of \eqref{eq:psd}; their height is not infinite because the Welch estimate smears each line over the equivalent noise bandwidth of the window. With $E_b=T_b=1$ and $f_s=16$~Hz, a line of power $E_b/(2T_b)=0.5$ spread over the $512$-point Hamming window bandwidth ($\approx1.36\,f_s/512\approx0.043$~Hz) gives about $0.5/0.043\approx11.7$, i.e.\ $\approx+10.7$~dB/Hz, in agreement with the observed peaks.
+
+\section{Conclusion}
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item BPSK and Gray QPSK achieve identical BER over AWGN ($8.40$~dB theoretical, $8.41$~dB and $8.35$~dB simulated at $\mathrm{BER} = 10^{-4}$); QPSK doubles spectral efficiency at no power penalty.
+  \item Moving to 8PSK and 16-QAM increases spectral efficiency to $3$ and $4$ bits/symbol at the expense of $3.3$~dB and $3.8$~dB more $\EbNo$ at $\mathrm{BER} = 10^{-4}$ (approaching $3.6$~dB and $4.0$~dB asymptotically).
+  \item Bit labelling directly impacts BER: the non-Gray QPSK mapping of Figure~3 incurs a $1.5\times$ higher BER at high SNR ($+0.2$~dB penalty) despite having identical decision boundaries to Gray QPSK.
+  \item Coherent orthogonal BFSK suffers a $3.0$~dB penalty relative to BPSK ($11.33$~dB simulated vs.\ $11.41$~dB theory at $\mathrm{BER} = 10^{-4}$) and exhibits a baseband spectrum combining a $1/f^4$-decaying continuous envelope with discrete spectral lines at $f = \pm 1/(2T_b)$.
+  \item Across all six simulated curves (BPSK, Gray QPSK, non-Gray QPSK, 8PSK, 16-QAM, BFSK) and $1.2 \times 10^6$ simulated bits per point, the modular MATLAB baseband simulation tracks analytical theory within $\le 0.12$~dB at $\mathrm{BER} = 10^{-4}$ and down to $\mathrm{BER} \approx 10^{-5}$.
+\end{itemize}
+
+% ==================================================================
+%  REFERENCES
+% ==================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]
+  \item M.~M.~Khairy, \emph{Passband Data Transmission} (Lectures 9--10), Electronics and Communications Dept., Cairo University.
+  \item S.~Haykin, \emph{Communication Systems}, 4th ed., Wiley, 2001.
+  \item J.~G.~Proakis and M.~Salehi, \emph{Digital Communications}, 5th ed., McGraw-Hill, 2008.
+\end{enumerate}
+
+% ==================================================================
+%  APPENDIX: CODE
+% ==================================================================
+\appendix
+\chapter{MATLAB Source Code}
+\label{app:code}
+This appendix contains the complete MATLAB source of the project, exactly as used to produce all results in this report. To reproduce the results, place all files in one folder and run \texttt{main.m}; it generates the data, saves \texttt{all\_results\_part1.mat}, and calls \texttt{plots.m} to draw the figures. The same code is also available on the GitHub repository: \url{https://github.com/Euro-max/Digital_Comm}
+
+\begin{table}[H]
+\centering
+\caption{Source files and their roles.}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{File} & \textbf{Role}\\
+\hline
+\texttt{main.m} & Master script: runs all Monte Carlo simulations, saves results, calls \texttt{plots.m}\\
+\hline
+\texttt{mapper.m} & Bits to normalised constellation symbols (all schemes)\\
+\hline
+\texttt{awgn\_channel.m} & Adds AWGN scaled for a target $\EbNo$\\
+\hline
+\texttt{demapper.m} & Minimum-distance detection and symbol-to-bit demapping\\
+\hline
+\texttt{theoretical\_ber.m} & Theoretical BER / tight approximation for every scheme\\
+\hline
+\texttt{qpsk\_gray\_vs\_nongray.m} & Gray QPSK (Fig.~2) versus non-Gray QPSK (Fig.~3) simulation\\
+\hline
+\texttt{bfsk\_analysis\_psd.m} & BFSK BER, baseband waveform and Welch PSD\\
+\hline
+\texttt{plots.m} & Generates all figures and result tables from the saved data\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[caption={Master simulation script (\texttt{main.m}).},label={lst:main}]
+%% Digital Communications Project - Part 1
+% General Master Simulation Script
+% Runs all Part 1 simulations, saves all results to 'all_results_part1.mat',
+% and calls plots.m to generate all tables and figures.
+%
+% Dependencies:
+%   mapper.m, awgn_channel.m, demapper.m, theoretical_ber.m,
+%   qpsk_gray_vs_nongray.m, bfsk_analysis_psd.m, plots.m
+
+clc; clear; close all;
+
+%% 1. Global Simulation Parameters
+params.seed           = 42;                % Fixed seed for reproducibility
+params.num_bits       = 1.2e6;             % Divisible by lcm(1,2,3,4) = 12
+params.EbNo_dB        = -2 : 1 : 15;       % Covers 5 dB & 15 dB snapshots + 1e-4 crossing
+params.EbNo_fine      = linspace(min(params.EbNo_dB), max(params.EbNo_dB), 300);
+params.snap_snrs_dB   = [5, 15];           % Checklist #5: noisy constellations
+params.snapshot_count = 3000;              % Symbols saved per constellation plot
+
+% BFSK PSD & waveform parameters
+params.num_bits_psd   = 2e4;               % Bits used for smooth Welch PSD
+params.Tb             = 1;                 % Normalized bit duration (s)
+params.sps            = 16;                % Samples per bit
+
+rng(params.seed);
+
+%% 2. Section 1.4: Single-Carrier AWGN BER (BPSK, QPSK, 8PSK, 16-QAM)
+schemes     = {'BPSK', 'QPSK', '8PSK', '16QAM'};
+num_schemes = length(schemes);
+num_snr     = length(params.EbNo_dB);
+
+part1.schemes        = schemes;
+part1.k_values       = zeros(1, num_schemes);
+part1.sim_ber        = zeros(num_schemes, num_snr);
+part1.theo_ber       = zeros(num_schemes, num_snr);
+part1.theo_ber_fine  = zeros(num_schemes, length(params.EbNo_fine));
+part1.constellations = cell(1, num_schemes);
+part1.rx_snap_5dB    = cell(1, num_schemes);
+part1.rx_snap_15dB   = cell(1, num_schemes);
+
+fprintf('=== Part 1 Digital Communications Simulation ===\n');
+fprintf('[1/3] Running BPSK, QPSK, 8PSK, 16-QAM (%d bits/point)...\n', params.num_bits);
+
+for m = 1:num_schemes
+    mod_name = schemes{m};
+    fprintf('      Simulating %-5s ... ', mod_name);
+
+    part1.theo_ber(m, :)      = theoretical_ber(params.EbNo_dB,   mod_name);
+    part1.theo_ber_fine(m, :) = theoretical_ber(params.EbNo_fine, mod_name);
+
+    for s = 1:num_snr
+        tx_bits = randi([0 1], 1, params.num_bits);
+        [tx_sym, k, const] = mapper(tx_bits, mod_name);
+        rx_sym  = awgn_channel(tx_sym, params.EbNo_dB(s), k);
+        rx_bits = demapper(rx_sym, const, k);
+
+        part1.sim_ber(m, s) = mean(tx_bits ~= rx_bits);
+
+        % Save constellation & noisy snapshots at 5 dB and 15 dB
+        if params.EbNo_dB(s) == params.snap_snrs_dB(1)
+            part1.k_values(m)       = k;
+            part1.constellations{m} = const;
+            part1.rx_snap_5dB{m}    = rx_sym(1:min(params.snapshot_count, end));
+        elseif params.EbNo_dB(s) == params.snap_snrs_dB(2)
+            part1.rx_snap_15dB{m}   = rx_sym(1:min(params.snapshot_count, end));
+        end
+    end
+    fprintf('Done.\n');
+end
+
+%% 3. Section 1.4: QPSK Gray (Fig. 2) vs. Non-Gray (Fig. 3)
+fprintf('[2/3] Running QPSK Gray vs. Non-Gray comparison ... ');
+qpsk = qpsk_gray_vs_nongray(params.num_bits, params.EbNo_dB, params.EbNo_fine, params.seed);
+fprintf('Done.\n');
+
+%% 4. Section 1.5: BFSK BER, Baseband Welch PSD, and Time-Domain Waveform
+fprintf('[3/3] Running BFSK BER & Baseband PSD analysis ... ');
+bfsk = bfsk_analysis_psd(params.num_bits, params.EbNo_dB, params.EbNo_fine, ...
+                         params.num_bits_psd, params.Tb, params.sps, params.seed);
+fprintf('Done.\n');
+
+%% 5. Save All Results & Launch Master Plotting Script
+save('all_results_part1.mat', 'params', 'part1', 'qpsk', 'bfsk');
+fprintf('\nAll simulations complete. Saved to all_results_part1.mat\n\n');
+
+plots;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Mapper for all schemes (\texttt{mapper.m}).},label={lst:mapper}]
+function [symbols, k, constellation] = mapper(bits, mod_type)
+% MAPPER Maps a binary bit stream to normalized baseband complex symbols.
+%
+% Inputs:
+%   bits     - Row or column vector of binary bits (0s and 1s)
+%   mod_type - String specifying the modulation scheme:
+%              'BPSK', 'QPSK', 'QPSK_NONGRAY', '8PSK', '16QAM', 'BFSK'
+%
+% Outputs:
+%   symbols       - Row vector of complex baseband symbols (Avg. Energy Es = 1)
+%   k             - Number of bits per symbol (log2(M))
+%   constellation - Lookup table of all M constellation points indexed by
+%                   (decimal_bit_value + 1), useful for the demapper.
+
+    % Ensure input bits are a row vector
+    bits = bits(:).';
+
+    % Normalize modulation type string to uppercase for safety
+    mod_type = upper(strtrim(mod_type));
+
+    % Define bits per symbol (k) and constellation lookup table (Es = 1)
+    % Index in constellation corresponds to: decimal(b0 b1 ... b_{k-1}) + 1
+    switch mod_type
+        case 'BPSK'
+            k = 1;
+            % 0 -> -1, 1 -> +1
+            constellation = [-1, 1];
+
+        case 'QPSK'
+            % Gray-coded QPSK (Figure 2)
+            % 00 -> (-1 - 1j)/sqrt(2),  01 -> (-1 + 1j)/sqrt(2)
+            % 10 -> (+1 - 1j)/sqrt(2),  11 -> (+1 + 1j)/sqrt(2)
+            k = 2;
+            constellation = [ ...
+                -1 - 1j, ... % 00 (index 1)
+                -1 + 1j, ... % 01 (index 2)
+                 1 - 1j, ... % 10 (index 3)
+                 1 + 1j  ... % 11 (index 4)
+            ] / sqrt(2);
+
+        case 'QPSK_NONGRAY'
+            % Non-Gray QPSK (Figure 3)
+            % 00 -> (-1 - 1j)/sqrt(2),  01 -> (-1 + 1j)/sqrt(2)
+            % 10 -> (+1 + 1j)/sqrt(2),  11 -> (+1 - 1j)/sqrt(2)
+            k = 2;
+            constellation = [ ...
+                -1 - 1j, ... % 00 (index 1)
+                -1 + 1j, ... % 01 (index 2)
+                 1 + 1j, ... % 10 (index 3)
+                 1 - 1j  ... % 11 (index 4)
+            ] / sqrt(2);
+
+        case '8PSK'
+            % Gray-coded 8PSK (Figure 2)
+            % Angles counter-clockwise:
+            % 000: 0,    001: pi/4,   011: pi/2,   010: 3*pi/4
+            % 110: pi,   111: 5*pi/4, 101: 3*pi/2, 100: 7*pi/4
+            k = 3;
+            angles = [ ...
+                0,      ... % 000 (index 1)
+                pi/4,   ... % 001 (index 2)
+                3*pi/4, ... % 010 (index 3)
+                pi/2,   ... % 011 (index 4)
+                7*pi/4, ... % 100 (index 5)
+                3*pi/2, ... % 101 (index 6)
+                pi,     ... % 110 (index 7)
+                5*pi/4  ... % 111 (index 8)
+            ];
+            constellation = exp(1j * angles);
+
+        case '16QAM'
+            % Gray-coded 16-QAM (Figure 2): bits [b0 b1 b2 b3]
+            % b0 b1 -> I axis: 00->-3, 01->-1, 10->+3, 11->+1
+            % b2 b3 -> Q axis: 00->-3, 01->-1, 10->+3, 11->+1
+            k = 4;
+            I_levels = [-3, -1, 3, 1];
+            Q_levels = [-3, -1, 3, 1];
+
+            constellation = zeros(1, 16);
+            for idx = 0:15
+                I_idx = floor(idx / 4) + 1; % Top 2 bits (b0 b1)
+                Q_idx = mod(idx, 4) + 1;    % Bottom 2 bits (b2 b3)
+                constellation(idx + 1) = I_levels(I_idx) + 1j * Q_levels(Q_idx);
+            end
+            % Normalize average symbol energy Es to 1 (unnormalized Es = 10)
+            constellation = constellation / sqrt(10);
+
+        case 'BFSK'
+            % Orthogonal Baseband BFSK in 2D signal space (phi_1, phi_2)
+            % 0 -> 1 + 0j (along phi_1), 1 -> 0 + 1j (along phi_2)
+            k = 1;
+            constellation = [1 + 0j, 0 + 1j];
+
+        otherwise
+            error('Unsupported modulation type: %s', mod_type);
+    end
+
+    % Verify that the bit stream length is divisible by k
+    if mod(length(bits), k) ~= 0
+        error('Input bit length (%d) must be a multiple of k = %d for %s.', ...
+              length(bits), k, mod_type);
+    end
+
+    % Group bits into blocks of k bits (each row is one symbol)
+    bit_groups = reshape(bits, k, []).';
+
+    % Convert each k-bit row to its decimal index (0 to M-1)
+    % Avoids Communications Toolbox dependency (bi2de)
+    weights = 2.^(k-1 : -1 : 0).';
+    sym_indices = (bit_groups * weights).' + 1;
+
+    % Map indices directly to complex baseband symbols
+    symbols = constellation(sym_indices);
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={AWGN channel (\texttt{awgn\_channel.m}).},label={lst:awgn}]
+function [rx_symbols, noise] = awgn_channel(tx_symbols, EbNo_dB, k)
+% AWGN_CHANNEL Passes baseband symbols through an Additive White Gaussian Noise channel.
+%
+% Inputs:
+%   tx_symbols - Vector of transmitted complex baseband symbols (normalized to Es = 1)
+%   EbNo_dB    - Energy per bit to noise power spectral density ratio (Eb/N0) in dB
+%   k          - Number of bits per symbol (log2(M)), returned by mapper.m
+%
+% Outputs:
+%   rx_symbols - Received noisy complex baseband symbols
+%   noise      - Generated complex AWGN vector (optional output for inspection)
+
+    % 1. Convert Eb/N0 from dB to linear scale
+    EbNo_lin = 10^(EbNo_dB / 10);
+
+    % 2. Calculate bit energy (Eb) from normalized average symbol energy (Es = 1)
+    Es = 1;
+    Eb = Es / k;
+
+    % 3. Calculate one-sided noise power spectral density (N0)
+    N0 = Eb / EbNo_lin;
+
+    % 4. Calculate noise standard deviation per dimension (I and Q)
+    % Each orthogonal dimension has variance sigma^2 = N0 / 2
+    sigma = sqrt(N0 / 2);
+
+    % 5. Generate complex AWGN using randn (as required by the project)
+    noise_I = sigma * randn(size(tx_symbols));
+    noise_Q = sigma * randn(size(tx_symbols));
+    noise = noise_I + 1j * noise_Q;
+
+    % 6. Add noise to the transmitted signal
+    rx_symbols = tx_symbols + noise;
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Minimum Euclidean distance demapper (\texttt{demapper.m}).},label={lst:demapper}]
+function [rx_bits, decided_symbols] = demapper(rx_symbols, constellation, k)
+% DEMAPPER Decodes noisy baseband symbols back into bits using Minimum
+% Euclidean Distance (Maximum Likelihood detection in AWGN).
+%
+% Inputs:
+%   rx_symbols    - Vector of received noisy complex baseband symbols
+%   constellation - Lookup table of M reference constellation points
+%                   (returned directly by mapper.m)
+%   k             - Number of bits per symbol (log2(M))
+%
+% Outputs:
+%   rx_bits         - Row vector of recovered binary bits (0s and 1s)
+%   decided_symbols - Row vector of closest constellation symbols chosen
+
+    % 1. Force rx_symbols to a column vector (N x 1) and constellation to a row vector (1 x M)
+    rx_col    = rx_symbols(:);
+    const_row = constellation(:).';
+
+    % 2. Compute squared Euclidean distance from every received symbol to every constellation point
+    % Implicit expansion creates an N x M matrix of differences
+    diff_mat = rx_col - const_row;
+    dist_sq  = real(diff_mat).^2 + imag(diff_mat).^2;
+
+    % 3. Find the index (1 to M) of the closest constellation point for each symbol
+    [~, min_idx] = min(dist_sq, [], 2);
+
+    % 4. Record the decided constellation symbols (optional output)
+    decided_symbols = const_row(min_idx);
+
+    % 5. Convert 1-based symbol indices back to 0-based decimal values (0 to M-1)
+    dec_values = min_idx - 1;
+
+    % 6. Convert each decimal value back to k binary bits (MSB first: b0 b1 ... b_{k-1})
+    bit_matrix = zeros(length(dec_values), k);
+    for b = 1:k
+        bit_matrix(:, b) = bitget(dec_values, k - b + 1);
+    end
+
+    % 7. Flatten the N x k bit matrix back into a single row vector of bits
+    rx_bits = reshape(bit_matrix.', 1, []);
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Theoretical BER (\texttt{theoretical\_ber.m}).},label={lst:theo}]
+function ber = theoretical_ber(EbNo_dB, mod_type)
+% THEORETICAL_BER Computes theoretical BER (or tight upper bound) in AWGN.
+%
+% Inputs:
+%   EbNo_dB  - Scalar or vector of Eb/N0 values in dB
+%   mod_type - String specifying the modulation scheme:
+%              'BPSK', 'QPSK', 'QPSK_NONGRAY', '8PSK', '16QAM', 'BFSK'
+%
+% Output:
+%   ber      - Theoretical Bit Error Rate corresponding to EbNo_dB
+
+    % Convert Eb/N0 from dB to linear scale (vectorized)
+    gamma_b = 10.^(EbNo_dB / 10);
+
+    % Normalize modulation string
+    mod_type = upper(strtrim(mod_type));
+
+    % Note: Uses built-in erfc to avoid Communications Toolbox (qfunc)
+    % Identity: Q(x) = 0.5 * erfc(x / sqrt(2))
+    switch mod_type
+        case 'BPSK'
+            % Exact BER: Q(sqrt(2 * Eb/N0))
+            ber = 0.5 * erfc(sqrt(gamma_b));
+
+        case 'QPSK'
+            % Exact BER for Gray-coded QPSK (Figure 2): identical to BPSK
+            ber = 0.5 * erfc(sqrt(gamma_b));
+
+        case 'QPSK_NONGRAY'
+            % Exact BER for Non-Gray QPSK (Figure 3):
+            % Let p = Q(sqrt(2 * Eb/N0)) be the single-axis error probability.
+            % Adjacent crossing along Q gives 1 bit error; along I gives 2 bit errors;
+            % diagonal crossing gives 1 bit error -> Pb = (3/2)*p - p^2
+            p = 0.5 * erfc(sqrt(gamma_b));
+            ber = 1.5 * p - p.^2;
+
+        case '8PSK'
+            % Tight upper bound / high-SNR approximation for Gray-coded 8PSK:
+            % Ps <= 2 * Q(sqrt(2 * k * Eb/N0) * sin(pi/M)), Pb approx Ps / k (k=3, M=8)
+            ber = (1/3) * erfc(sqrt(3 * gamma_b) * sin(pi / 8));
+
+        case '16QAM'
+            % Tight approximation for Gray-coded 16-QAM:
+            % Ps approx 3 * Q(sqrt(4/5 * Eb/N0)), Pb approx Ps / 4
+            ber = (3/8) * erfc(sqrt((2/5) * gamma_b));
+
+        case 'BFSK'
+            % Exact BER for coherent orthogonal BFSK: Q(sqrt(Eb/N0))
+            ber = 0.5 * erfc(sqrt(gamma_b / 2));
+
+        otherwise
+            error('Unsupported modulation type: %s', mod_type);
+    end
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Gray versus non-Gray QPSK simulation (\texttt{qpsk\_gray\_vs\_nongray.m}).},label={lst:qpsk}]
+function qpsk = qpsk_gray_vs_nongray(num_bits, EbNo_dB, EbNo_fine, seed)
+% QPSK_GRAY_VS_NONGRAY Compares Gray QPSK (Fig. 2) vs. Non-Gray QPSK (Fig. 3).
+%
+% Output struct 'qpsk' contains simulated and theoretical BER curves for plots.m.
+
+    rng(seed);
+    num_snr = length(EbNo_dB);
+
+    sim_gray    = zeros(1, num_snr);
+    sim_nongray = zeros(1, num_snr);
+
+    for s = 1:num_snr
+        % Use identical random bits for a fair side-by-side comparison
+        tx_bits = randi([0 1], 1, num_bits);
+
+        % Gray-coded QPSK (Figure 2)
+        [tx_g, k, const_g] = mapper(tx_bits, 'QPSK');
+        rx_g      = awgn_channel(tx_g, EbNo_dB(s), k);
+        rx_bits_g = demapper(rx_g, const_g, k);
+        sim_gray(s) = mean(tx_bits ~= rx_bits_g);
+
+        % Non-Gray QPSK (Figure 3)
+        [tx_ng, k, const_ng] = mapper(tx_bits, 'QPSK_NONGRAY');
+        rx_ng      = awgn_channel(tx_ng, EbNo_dB(s), k);
+        rx_bits_ng = demapper(rx_ng, const_ng, k);
+        sim_nongray(s) = mean(tx_bits ~= rx_bits_ng);
+    end
+
+    % Store all results in a struct
+    qpsk.EbNo_dB           = EbNo_dB;
+    qpsk.EbNo_fine         = EbNo_fine;
+    qpsk.sim_gray          = sim_gray;
+    qpsk.sim_nongray       = sim_nongray;
+    qpsk.theo_gray         = theoretical_ber(EbNo_dB,   'QPSK');
+    qpsk.theo_nongray      = theoretical_ber(EbNo_dB,   'QPSK_NONGRAY');
+    qpsk.theo_gray_fine    = theoretical_ber(EbNo_fine, 'QPSK');
+    qpsk.theo_nongray_fine = theoretical_ber(EbNo_fine, 'QPSK_NONGRAY');
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={BFSK BER, baseband waveform, and Welch PSD (\texttt{bfsk\_analysis\_psd.m}).},label={lst:bfsk}]
+function bfsk = bfsk_analysis_psd(num_bits_ber, EbNo_dB, EbNo_fine, num_bits_psd, Tb, sps, seed)
+% BFSK_ANALYSIS_PSD Simulates coherent orthogonal BFSK BER, baseband Welch PSD,
+% theoretical PSD overlay, and baseband time-domain waveform.
+%
+% Signal model (Section 1.5):
+%   f_1 = (n_c + 1)/Tb,  f_2 = (n_c + 2)/Tb  =>  Delta_f = 1/Tb
+%   Carrier center frequency: f_c = (n_c + 1.5)/Tb
+%   Baseband equivalent: g_i(t) = sqrt(2*Eb/Tb) * exp(j * 2*pi * (+/- 1/(2*Tb)) * t)
+
+    rng(seed);
+    num_snr = length(EbNo_dB);
+
+    %% 1. Baseband BFSK BER Simulation (using mapper -> awgn_channel -> demapper)
+    sim_ber = zeros(1, num_snr);
+    for s = 1:num_snr
+        tx_bits = randi([0 1], 1, num_bits_ber);
+        [tx_sym, k, const] = mapper(tx_bits, 'BFSK');
+        rx_sym  = awgn_channel(tx_sym, EbNo_dB(s), k);
+        rx_bits = demapper(rx_sym, const, k);
+        sim_ber(s) = mean(tx_bits ~= rx_bits);
+    end
+
+    %% 2. Baseband Equivalent Signal Generation for PSD & Waveform
+    Eb = 1;                             % Normalized bit energy
+    fs = sps / Tb;                      % Sampling frequency (Hz)
+    f_dev = 1 / (2 * Tb);               % Frequency offset +/- 1/(2*Tb)
+
+    bits_psd = randi([0 1], 1, num_bits_psd);
+    a_n      = 2 * bits_psd - 1;        % Map {0, 1} -> {-1, +1}
+    a_t      = repelem(a_n, sps);       % Oversample to sps samples per bit
+    t        = (0 : length(a_t) - 1) / fs;
+
+    % Continuous-phase baseband equivalent signal (Sunde's FSK, h = 1)
+    s_bb = sqrt(2 * Eb / Tb) * exp(1j * 2 * pi * f_dev * a_t .* t);
+
+    %% 3. Welch PSD Estimate (Baseband, Two-Sided Centered)
+    win_len  = 512;
+    noverlap = 256;
+    nfft     = 4096;
+    [psd_sim, f_psd] = pwelch(s_bb, hamming(win_len), noverlap, nfft, fs, 'centered');
+
+    %% 4. Theoretical Continuous Baseband PSD (Sunde's FSK)
+    % S_B(f) = (Eb/(2*Tb))*[delta(f - 1/(2*Tb)) + delta(f + 1/(2*Tb))]
+    %          + (8*Eb/pi^2) * cos^2(pi*f*Tb) / (1 - 4*f^2*Tb^2)^2
+    u     = f_psd * Tb;                 % Normalized frequency f * Tb
+    denom = 1 - 4 * u.^2;
+    psd_theo_cont = (8 * Eb / pi^2) * (cos(pi * u) ./ denom).^2;
+
+    % Handle removable 0/0 singularity at f*Tb = +/- 0.5 (limit = Eb/2)
+    sing_idx = abs(denom) < 1e-10;
+    psd_theo_cont(sing_idx) = Eb / 2;
+
+    %% 5. Extract Short Time-Domain Segment (First 8 Bits) for Waveform Plot
+    n_wave_bits = 8;
+    n_wave_samp = n_wave_bits * sps;
+
+    %% 6. Pack Output Struct
+    bfsk.EbNo_dB       = EbNo_dB;
+    bfsk.EbNo_fine     = EbNo_fine;
+    bfsk.sim_ber       = sim_ber;
+    bfsk.theo_ber      = theoretical_ber(EbNo_dB,   'BFSK');
+    bfsk.theo_ber_fine = theoretical_ber(EbNo_fine, 'BFSK');
+
+    bfsk.Tb            = Tb;
+    bfsk.sps           = sps;
+    bfsk.fs            = fs;
+    bfsk.f_psd         = f_psd;
+    bfsk.psd_sim       = psd_sim;
+    bfsk.psd_theo_cont = psd_theo_cont;
+    bfsk.f_lines       = [-f_dev, f_dev];
+
+    bfsk.n_wave_bits   = n_wave_bits;
+    bfsk.bits_wave     = bits_psd(1:n_wave_bits);
+    bfsk.t_wave        = t(1:n_wave_samp);
+    bfsk.s_wave        = s_bb(1:n_wave_samp);
+end
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Plotting and reporting script (\texttt{plots.m}).},label={lst:plots}]
+%% Digital Communications Project - Part 1
+% Master Plotting & Reporting Script (All 11 Checklist Items)
+% Can be run standalone anytime after main.m generates 'all_results_part1.mat'.
+
+close all;
+
+%% 0. User Options & Data Loading
+include_bfsk_in_combined = true;   % Checklist #9 (true = all 5 schemes on fig:ber_all)
+export_figs              = false;  % Set true to auto-save 300-DPI PNGs into ./figures/
+
+mat_filename = 'all_results_part1.mat';
+if exist(mat_filename, 'file')
+    load(mat_filename);
+elseif exist(fullfile('..', 'results', mat_filename), 'file')
+    load(fullfile('..', 'results', mat_filename));
+elseif exist(fullfile('results', mat_filename), 'file')
+    load(fullfile('results', mat_filename));
+else
+    error('all_results_part1.mat not found. Run main.m first.');
+end
+
+if export_figs && ~exist('figures', 'dir')
+    mkdir('figures');
+end
+
+% Consistent colorblind-friendly palette
+colors = [0.0000, 0.4470, 0.7410;   % 1: Blue   (BPSK)
+          0.8500, 0.3250, 0.0980;   % 2: Orange (QPSK)
+          0.4660, 0.6740, 0.1880;   % 3: Green  (8PSK)
+          0.4940, 0.1840, 0.5560;   % 4: Purple (16-QAM)
+          0.9290, 0.6940, 0.1250];  % 5: Gold   (BFSK)
+markers = {'o', 'x', '^', 's', 'd'};
+m_sizes = [7.5, 8.5, 7, 7, 7];
+
+%% ========================================================================
+%  COMMAND WINDOW TABLES (Checklist #7 & #8 + BER Verification Table)
+%  ========================================================================
+
+% --- Checklist #8: Simulation Parameters Table (tab:params) ---
+fprintf('======================================================================\n');
+fprintf('  TABLE 1: Simulation Parameters (tab:params)\n');
+fprintf('======================================================================\n');
+fprintf('  Random Seed (rng)         : %d\n', params.seed);
+fprintf('  Bits per Eb/N0 point      : %.2e (%d bits)\n', params.num_bits, params.num_bits);
+fprintf('  Eb/N0 Sweep Range         : %d dB to %d dB (step %d dB)\n', ...
+        min(params.EbNo_dB), max(params.EbNo_dB), params.EbNo_dB(2)-params.EbNo_dB(1));
+fprintf('  Constellation Snapshots   : %d dB and %d dB (%d symbols)\n', ...
+        params.snap_snrs_dB(1), params.snap_snrs_dB(2), params.snapshot_count);
+fprintf('  BFSK PSD Bits / sps / Tb  : %d bits / %d samples/bit / %.1f s\n', ...
+        params.num_bits_psd, params.sps, params.Tb);
+fprintf('======================================================================\n\n');
+
+% --- Checklist #7: Required Eb/N0 at BER = 1e-4 (tab:req) ---
+target_ber = 1e-4;
+all_names  = {'BPSK', 'QPSK (Gray)', 'QPSK (Fig. 3)', '8PSK', '16-QAM', 'BFSK'};
+sim_list   = {part1.sim_ber(1,:), part1.sim_ber(2,:), qpsk.sim_nongray, ...
+              part1.sim_ber(3,:), part1.sim_ber(4,:), bfsk.sim_ber};
+theo_list  = {part1.theo_ber_fine(1,:), part1.theo_ber_fine(2,:), qpsk.theo_nongray_fine, ...
+              part1.theo_ber_fine(3,:), part1.theo_ber_fine(4,:), bfsk.theo_ber_fine};
+
+fprintf('======================================================================\n');
+fprintf('  TABLE 2: Required Eb/N0 (dB) at BER = 1e-4 (tab:req)\n');
+fprintf('======================================================================\n');
+fprintf('  Modulation Scheme  |  Simulated (dB)  |  Theoretical (dB)  |  Diff\n');
+fprintf('  -------------------+------------------+--------------------+--------\n');
+for i = 1:length(all_names)
+    req_sim  = find_ebno_at_ber(params.EbNo_dB,   sim_list{i},  target_ber);
+    req_theo = find_ebno_at_ber(params.EbNo_fine, theo_list{i}, target_ber);
+    fprintf('  %-18s |      %6.2f      |       %6.2f       | %+5.2f\n', ...
+            all_names{i}, req_sim, req_theo, req_sim - req_theo);
+end
+fprintf('======================================================================\n\n');
+
+% --- Full BER Verification Summary Table ---
+fprintf('===================================================================================\n');
+fprintf('  TABLE 3: Simulated / Theoretical BER at Selected Eb/N0 Points\n');
+fprintf('===================================================================================\n');
+fprintf('Eb/N0 |     BPSK      |     QPSK      |     8PSK      |    16-QAM     |     BFSK\n');
+fprintf(' (dB) |  Sim / Theo   |  Sim / Theo   |  Sim / Theo   |  Sim / Theo   |  Sim / Theo\n');
+fprintf('------+---------------+---------------+---------------+---------------+-------------\n');
+for val = [0, 2, 4, 6, 8, 10, 12]
+    idx = find(params.EbNo_dB == val, 1);
+    if ~isempty(idx)
+        fprintf(' %3d  | %.4f/%.4f | %.4f/%.4f | %.4f/%.4f | %.4f/%.4f | %.4f/%.4f\n', ...
+            val, ...
+            part1.sim_ber(1,idx), part1.theo_ber(1,idx), ...
+            part1.sim_ber(2,idx), part1.theo_ber(2,idx), ...
+            part1.sim_ber(3,idx), part1.theo_ber(3,idx), ...
+            part1.sim_ber(4,idx), part1.theo_ber(4,idx), ...
+            bfsk.sim_ber(idx),    bfsk.theo_ber(idx));
+    end
+end
+fprintf('===================================================================================\n\n');
+
+%% ========================================================================
+%  FIGURE 1: Combined BER vs. Eb/N0 (Checklist #1 & #9 -> fig:ber_all)
+%  ========================================================================
+f1 = figure('Name', 'fig:ber_all - Combined BER vs Eb/N0', ...
+            'Color', 'w', 'Position', [60, 80, 960, 620]);
+hold on;
+
+for m = 1:4
+    semilogy(params.EbNo_fine, part1.theo_ber_fine(m, :), '-', ...
+        'Color', colors(m, :), 'LineWidth', 1.8, ...
+        'DisplayName', sprintf('%s (Theory)', part1.schemes{m}));
+    semilogy(params.EbNo_dB, part1.sim_ber(m, :), markers{m}, ...
+        'Color', colors(m, :), 'MarkerSize', m_sizes(m), 'LineWidth', 1.5, ...
+        'DisplayName', sprintf('%s (Sim)', part1.schemes{m}));
+end
+
+if include_bfsk_in_combined
+    semilogy(bfsk.EbNo_fine, bfsk.theo_ber_fine, '-', ...
+        'Color', colors(5, :), 'LineWidth', 1.8, 'DisplayName', 'BFSK (Theory)');
+    semilogy(bfsk.EbNo_dB, bfsk.sim_ber, markers{5}, ...
+        'Color', colors(5, :), 'MarkerSize', m_sizes(5), 'LineWidth', 1.5, ...
+        'DisplayName', 'BFSK (Sim)');
+    fig1_title = 'Baseband AWGN BER Performance: BPSK, QPSK, 8PSK, 16-QAM, and BFSK';
+else
+    fig1_title = 'Baseband AWGN BER Performance: BPSK, QPSK, 8PSK, and 16-QAM';
+end
+
+yline(1e-4, '--', 'BER = 10^{-4}', 'Color', [0.4 0.4 0.4], ...
+      'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+set(gca, 'YScale', 'log', 'FontSize', 12, 'LineWidth', 1.1, 'Box', 'on');
+grid on; grid minor;
+xlim([min(params.EbNo_dB), max(params.EbNo_dB)]);
+ylim([1e-5, 1]);
+xlabel('$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('Bit Error Rate (BER)', 'Interpreter', 'latex', 'FontSize', 14);
+title(fig1_title, 'FontSize', 13.5, 'FontWeight', 'bold');
+legend('Location', 'southwest', 'FontSize', 10, 'NumColumns', 2);
+hold off;
+save_if_enabled(f1, 'ber_all', export_figs);
+
+%% ========================================================================
+%  FIGURE 2: QPSK Gray vs. Fig. 3 Non-Gray (Checklist #2 -> fig:qpsk_cmp)
+%  ========================================================================
+f2 = figure('Name', 'fig:qpsk_cmp - QPSK Gray vs Non-Gray', ...
+            'Color', 'w', 'Position', [100, 70, 900, 580]);
+hold on;
+
+semilogy(qpsk.EbNo_fine, qpsk.theo_gray_fine, '-', ...
+    'Color', colors(1, :), 'LineWidth', 1.9, ...
+    'DisplayName', 'Gray QPSK - Fig. 2 (Theory: $p$)');
+semilogy(qpsk.EbNo_dB, qpsk.sim_gray, 'o', ...
+    'Color', colors(1, :), 'MarkerSize', 7.5, 'LineWidth', 1.5, ...
+    'DisplayName', 'Gray QPSK - Fig. 2 (Sim)');
+
+semilogy(qpsk.EbNo_fine, qpsk.theo_nongray_fine, '--', ...
+    'Color', colors(2, :), 'LineWidth', 1.9, ...
+    'DisplayName', 'Non-Gray QPSK - Fig. 3 (Theory: $1.5p - p^2$)');
+semilogy(qpsk.EbNo_dB, qpsk.sim_nongray, 's', ...
+    'Color', colors(2, :), 'MarkerSize', 7.5, 'LineWidth', 1.5, ...
+    'DisplayName', 'Non-Gray QPSK - Fig. 3 (Sim)');
+
+set(gca, 'YScale', 'log', 'FontSize', 12, 'LineWidth', 1.1, 'Box', 'on');
+grid on; grid minor;
+xlim([min(qpsk.EbNo_dB), 12]);
+ylim([1e-5, 1]);
+xlabel('$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('Bit Error Rate (BER)', 'Interpreter', 'latex', 'FontSize', 14);
+title('QPSK Bit Mapping Comparison: Gray (Fig. 2) vs. Non-Gray (Fig. 3)', ...
+      'FontSize', 13.5, 'FontWeight', 'bold');
+legend('Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 11);
+hold off;
+save_if_enabled(f2, 'qpsk_cmp', export_figs);
+
+%% ========================================================================
+%  FIGURE 3: BFSK BER vs. Eb/N0 (Checklist #3 -> fig:bfsk_ber)
+%  ========================================================================
+f3 = figure('Name', 'fig:bfsk_ber - BFSK BER vs Eb/N0', ...
+            'Color', 'w', 'Position', [140, 60, 880, 560]);
+hold on;
+
+semilogy(bfsk.EbNo_fine, bfsk.theo_ber_fine, '-', ...
+    'Color', colors(5, :), 'LineWidth', 2.0, ...
+    'DisplayName', 'Theory: $Q(\sqrt{E_b/N_0})$');
+semilogy(bfsk.EbNo_dB, bfsk.sim_ber, 'd', ...
+    'Color', [0.15, 0.15, 0.15], 'MarkerFaceColor', colors(5, :), ...
+    'MarkerSize', 7, 'LineWidth', 1.3, 'DisplayName', 'Simulation (Baseband BFSK)');
+
+set(gca, 'YScale', 'log', 'FontSize', 12, 'LineWidth', 1.1, 'Box', 'on');
+grid on; grid minor;
+xlim([min(bfsk.EbNo_dB), max(bfsk.EbNo_dB)]);
+ylim([1e-5, 1]);
+xlabel('$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('Bit Error Rate (BER)', 'Interpreter', 'latex', 'FontSize', 14);
+title('Coherent Orthogonal BFSK BER Performance in AWGN', ...
+      'FontSize', 13.5, 'FontWeight', 'bold');
+legend('Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 11.5);
+hold off;
+save_if_enabled(f3, 'bfsk_ber', export_figs);
+
+%% ========================================================================
+%  FIGURE 4: BFSK Baseband Welch PSD + Theory (Checklist #4 & #10 -> fig:bfsk_psd)
+%  ========================================================================
+f4 = figure('Name', 'fig:bfsk_psd - BFSK Baseband PSD', ...
+            'Color', 'w', 'Position', [180, 50, 940, 580]);
+hold on;
+
+f_norm = bfsk.f_psd * bfsk.Tb;   % Normalized frequency f * Tb
+plot(f_norm, 10*log10(bfsk.psd_sim + eps), '-', ...
+    'Color', [0.0000, 0.4470, 0.7410], 'LineWidth', 1.3, ...
+    'DisplayName', 'Welch PSD Estimate (Simulated)');
+plot(f_norm, 10*log10(bfsk.psd_theo_cont + eps), '--', ...
+    'Color', [0.8500, 0.3250, 0.0980], 'LineWidth', 2.0, ...
+    'DisplayName', 'Theoretical Continuous PSD');
+
+% Mark discrete spectral lines at f*Tb = +/- 0.5 (+/- 1/(2*Tb))
+xline(-0.5, ':', 'Color', [0.2 0.6 0.2], 'LineWidth', 1.6, ...
+      'DisplayName', 'Spectral Lines at $f = \pm 1/(2T_b)$');
+xline(+0.5, ':', 'Color', [0.2 0.6 0.2], 'LineWidth', 1.6, ...
+      'HandleVisibility', 'off');
+
+set(gca, 'FontSize', 12, 'LineWidth', 1.1, 'Box', 'on');
+grid on; grid minor;
+xlim([-3.5, 3.5]);
+ylim([-55, 15]);
+xlabel('Normalized Frequency $f T_b$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('Power Spectral Density (dB/Hz)', 'Interpreter', 'latex', 'FontSize', 14);
+title('Baseband Equivalent BFSK Power Spectral Density (Welch vs. Theory)', ...
+      'FontSize', 13.5, 'FontWeight', 'bold');
+legend('Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 11);
+hold off;
+save_if_enabled(f4, 'bfsk_psd', export_figs);
+
+%% ========================================================================
+%  FIGURE 5: Noisy Constellations at 5 dB & 15 dB (Checklist #5 -> fig:rx_consts)
+%  ========================================================================
+f5 = figure('Name', 'fig:rx_consts - Noisy Constellations (5 dB & 15 dB)', ...
+            'Color', 'w', 'Position', [50, 40, 1280, 680]);
+
+for row = 1:2
+    if row == 1
+        snaps = part1.rx_snap_5dB;
+        snr_lbl = params.snap_snrs_dB(1);
+    else
+        snaps = part1.rx_snap_15dB;
+        snr_lbl = params.snap_snrs_dB(2);
+    end
+    for m = 1:4
+        subplot(2, 4, (row - 1)*4 + m);
+        hold on;
+        rx_pts = snaps{m};
+        c_pts  = part1.constellations{m};
+
+        plot(real(rx_pts), imag(rx_pts), '.', 'Color', [0.65, 0.80, 0.95], 'MarkerSize', 4);
+        plot(real(c_pts),  imag(c_pts),  'o', 'MarkerEdgeColor', 'k', ...
+             'MarkerFaceColor', colors(m, :), 'MarkerSize', 6, 'LineWidth', 1.1);
+
+        xline(0, '--', 'Color', [0.5 0.5 0.5]);
+        yline(0, '--', 'Color', [0.5 0.5 0.5]);
+        axis equal; xlim([-1.7, 1.7]); ylim([-1.7, 1.7]);
+        grid on; set(gca, 'FontSize', 9.5, 'Box', 'on');
+        xlabel('$I$', 'Interpreter', 'latex');
+        ylabel('$Q$', 'Interpreter', 'latex');
+        title(sprintf('%s (%d dB)', part1.schemes{m}, snr_lbl), 'FontSize', 10.5);
+        hold off;
+    end
+end
+sgtitle('Received Noisy Constellations at E_b/N_0 = 5 dB (Top) and 15 dB (Bottom)', ...
+        'FontSize', 13.5, 'FontWeight', 'bold');
+save_if_enabled(f5, 'rx_consts', export_figs);
+
+%% ========================================================================
+%  FIGURE 6: Per-Scheme BER 2x2 Grid (Checklist #6 -> fig:ber_each)
+%  ========================================================================
+f6 = figure('Name', 'fig:ber_each - Per-Scheme BER (2x2 Grid)', ...
+            'Color', 'w', 'Position', [120, 60, 1000, 680]);
+
+for m = 1:4
+    subplot(2, 2, m);
+    semilogy(params.EbNo_fine, part1.theo_ber_fine(m, :), '-', ...
+        'Color', colors(m, :), 'LineWidth', 1.8, 'DisplayName', 'Theory');
+    hold on;
+    semilogy(params.EbNo_dB, part1.sim_ber(m, :), markers{m}, ...
+        'Color', [0.15, 0.15, 0.15], 'MarkerSize', 6.5, 'LineWidth', 1.3, ...
+        'DisplayName', 'Simulation');
+    hold off;
+
+    set(gca, 'YScale', 'log', 'FontSize', 10.5, 'LineWidth', 1.0, 'Box', 'on');
+    grid on; grid minor;
+    xlim([min(params.EbNo_dB), max(params.EbNo_dB)]);
+    ylim([1e-5, 1]);
+    xlabel('$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 11);
+    ylabel('BER', 'Interpreter', 'latex', 'FontSize', 11);
+    title(sprintf('%s (k = %d bits/sym)', part1.schemes{m}, part1.k_values(m)), ...
+          'FontSize', 12, 'FontWeight', 'bold');
+    legend('Location', 'southwest', 'FontSize', 9.5);
+end
+save_if_enabled(f6, 'ber_each', export_figs);
+
+%% ========================================================================
+%  FIGURE 7: BFSK Baseband Time-Domain Waveform (Checklist #11)
+%  ========================================================================
+f7 = figure('Name', 'BFSK Baseband Time-Domain Waveform', ...
+            'Color', 'w', 'Position', [200, 60, 940, 560]);
+
+bit_str = sprintf('%d ', bfsk.bits_wave);
+
+subplot(2, 1, 1);
+plot(bfsk.t_wave / bfsk.Tb, real(bfsk.s_wave), '-', ...
+    'Color', colors(1, :), 'LineWidth', 1.6, 'DisplayName', 'In-Phase $\mathrm{Re}\{g(t)\}$');
+hold on;
+plot(bfsk.t_wave / bfsk.Tb, imag(bfsk.s_wave), '--', ...
+    'Color', colors(2, :), 'LineWidth', 1.6, 'DisplayName', 'Quadrature $\mathrm{Im}\{g(t)\}$');
+for b = 1 : bfsk.n_wave_bits - 1
+    xline(b, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
+end
+hold off;
+grid on; set(gca, 'FontSize', 11, 'Box', 'on');
+xlim([0, bfsk.n_wave_bits]);
+xlabel('Normalized Time $t / T_b$', 'Interpreter', 'latex', 'FontSize', 12);
+ylabel('Amplitude', 'Interpreter', 'latex', 'FontSize', 12);
+title(sprintf('BFSK Baseband Equivalent Waveform (Bits: [ %s])', bit_str), ...
+      'FontSize', 12.5, 'FontWeight', 'bold');
+legend('Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 10.5);
+
+subplot(2, 1, 2);
+stairs(0 : bfsk.n_wave_bits, [bfsk.bits_wave, bfsk.bits_wave(end)], ...
+       'Color', [0.2 0.2 0.2], 'LineWidth', 1.8);
+grid on; set(gca, 'FontSize', 11, 'Box', 'on', 'YTick', [0 1]);
+xlim([0, bfsk.n_wave_bits]); ylim([-0.25, 1.25]);
+xlabel('Normalized Time $t / T_b$', 'Interpreter', 'latex', 'FontSize', 12);
+ylabel('Input Bit', 'Interpreter', 'latex', 'FontSize', 12);
+title('Transmitted Binary Bit Stream (0 \rightarrow -1/(2T_b), 1 \rightarrow +1/(2T_b))', ...
+      'FontSize', 11.5);
+save_if_enabled(f7, 'bfsk_waveform', export_figs);
+
+%% ========================================================================
+%  LOCAL HELPER FUNCTIONS (Script-local helpers at bottom of plots.m)
+%  ========================================================================
+function ebno_req = find_ebno_at_ber(ebno_vec, ber_vec, target)
+    % Finds Eb/N0 (dB) where BER crosses 'target' using log-linear interpolation
+    idx = find(ber_vec <= target, 1, 'first');
+    if isempty(idx) || idx == 1 || ber_vec(idx) <= 0
+        ebno_req = NaN;
+        return;
+    end
+    y1 = log10(ber_vec(idx - 1));
+    y2 = log10(ber_vec(idx));
+    x1 = ebno_vec(idx - 1);
+    x2 = ebno_vec(idx);
+    ebno_req = x1 + (log10(target) - y1) * (x2 - x1) / (y2 - y1);
+end
+
+function save_if_enabled(fig_handle, base_name, do_export)
+    if do_export
+        exportgraphics(fig_handle, fullfile('figures', [base_name '.png']), 'Resolution', 300);
+    end
+end
+\end{lstlisting}
+
+\end{document}

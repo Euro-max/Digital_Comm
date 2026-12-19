@@ -1,227 +1,163 @@
-﻿# Single-Carrier Digital Modulation: Performance over AWGN
-**EECG331: Advanced Communication Systems — Project Part I**  
-**Electronics and Communications Department | Faculty of Engineering, Cairo University**  
-*Academic Year: 2026/2027*
+﻿# Digital Communications Projects — EECE 3rd Year
+
+**Cairo University — Faculty of Engineering**  
+**Electronics and Communications Engineering Department (EECE)**  
+**Course:** EECG331 — Advanced Communication Systems / Digital Communications  
+**Academic Year:** 2026/2027  
+**Course Instructor:** Dr. Mohammed Khairy | **Teaching Assistant:** Eng. Mohammed Khaled
 
 ---
 
-## 👥 Authors & Supervision
+## 👥 Team Members
 
 | Student Name | Student ID | Section | Bench Number (BN) |
 | :--- | :---: | :---: | :---: |
 | **Ahmed Wael Mohammed** | 91240930 | 1 | 16 |
-| **Adham Mohamed elSadiq** | 91240142 | 1 | 17 |
+| **Adham Mohamed ElSadiq** | 91240142 | 1 | 17 |
 | **Kerolos Samir Karas** | 91240586 | 3 | 7 |
 
-- **Course Instructor:** Dr. Mohammed Khairy  
-- **Teaching Assistant:** Eng. Mohammed Khaled  
-- **Repository Branch:** `part-1`  
-- **Deliverables:** Complete simulation code ([`Single-Carrier-Digital-Modulation/src/`](./Single-Carrier-Digital-Modulation/src)), publication-quality plots ([`Single-Carrier-Digital-Modulation/results/`](./Single-Carrier-Digital-Modulation/results)), and comprehensive technical report ([`Single-Carrier-Digital-Modulation/report/Single-Carrier Digital Modulation.pdf`](./Single-Carrier-Digital-Modulation/report/Single-Carrier%20Digital%20Modulation.pdf)).
+---
+
+## 📌 Repository Overview & Project Deliverables
+
+This repository consolidates all **four parts** of the EECG331 Digital Communications course project, progressing from single-carrier baseband AWGN modulation to Rayleigh flat fading, multi-carrier OFDM over frequency-selective fading, and forward error correction (FEC) channel coding.
+
+| Part | Topic & Scope | Source Branch | Directory | Deliverables & Status |
+| :---: | :--- | :---: | :--- | :--- |
+| **Part 1** | **Single-Carrier Digital Modulation over AWGN**<br>BPSK, QPSK (Gray vs. Non-Gray), 8-PSK, 16-QAM, Coherent BFSK + Welch PSD | `part-1` | [`Part1-Single-Carrier-Modulation/`](./Part1-Single-Carrier-Modulation) | ✅ Complete: [Spec](./Part1-Single-Carrier-Modulation/specs/Project%20part%201%202027.pdf) · [Code](./Part1-Single-Carrier-Modulation/src) · [Results](./Part1-Single-Carrier-Modulation/results) · [Report (38 pp.)](./Part1-Single-Carrier-Modulation/report/Single-Carrier%20Digital%20Modulation.pdf) |
+| **Part 2** | **Rayleigh Flat Fading Channel Performance**<br>Passband BPSK, QPSK, 16-QAM with ZF channel inversion & `bertool` validation | `part-2` | [`Part2-Rayleigh-Flat-Fading/`](./Part2-Rayleigh-Flat-Fading) | ✅ Complete: [Spec](./Part2-Rayleigh-Flat-Fading/specs/Project%20Part%202%202027.pdf) · [Code](./Part2-Rayleigh-Flat-Fading/code) · [Results](./Part2-Rayleigh-Flat-Fading/results) · [Report (28 pp.)](./Part2-Rayleigh-Flat-Fading/report/PartII_DigitalComm_.pdf) |
+| **Part 3** | **OFDM over Flat & Frequency-Selective Fading**<br>256-subcarrier OFDM (BPSK & 16-QAM), uncoded vs. rate-1/5 repetition code + interleaving | `Part3` | [`Part3-OFDM-Fading-Channels/`](./Part3-OFDM-Fading-Channels) | ⚠️ Code Ready: [Code (`Part3.m`)](./Part3-OFDM-Fading-Channels/src/Part3.m) *(Spec PDF, saved plots, and report PDF pending)* |
+| **Part 4** | **Channel Coding Performance over AWGN**<br>BPSK + Hamming $(7,4)$ & $(15,11)$; 16-QAM + BCH $(255,131)$ vs. QPSK | `part_4` | [`Part4-Channel-Coding/`](./Part4-Channel-Coding) | ✅ Complete: [Spec](./Part4-Channel-Coding/specs/Project%20part%204%202027.pdf) · [Code](./Part4-Channel-Coding/src) · [Figures](./Part4-Channel-Coding/figures) · [Report (25 pp.)](./Part4-Channel-Coding/report/Part4_Channel_Coding_Report.pdf) |
 
 ---
 
-## 📌 Executive Summary
-
-| Project Part | Description / Focus | Branch | Owner / Lead |
-| :--- | :--- | :--- | :--- |
-| **Part 1** | Single Carrier Modulation & BER Performance (BPSK, QPSK, 8PSK, 16-QAM, BFSK under AWGN) | `part-1` | Adham |
-| **Part 2** | Rayleigh flat channel Performance Analysis across different modulation schemes (BPSK,QPSK,16QAM) | `part-2` | Ahmed Wael |
-| **Part 3** | OFDM System Simulation with BER Performance Analysis for BPSK& 16-QAM Modulations, Comparing Uncoded& Rate-1/5 Repetition-Coded Streams, across Rayleigh Flat Fading& Frequency Selective Fading, Where Each Subchannel Undergoes Independent Rayleigh Fading, Channels| `part-3` | Kerolos Samir |
-
----
-
-## 🏗️ System Architecture & Block Diagram
-
-```text
-Data Bits bk           Transmitted Symbols xk           Received Symbols yk         Decided Bits b̂k
-{0, 1}^N      +------------+  (Normalized Es = 1)   +---+  (Es/N0 scaling)  +------------+   {0, 1}^N   +------------+
-------------> |   MAPPER   | ---------------------> | + | ----------------> |  DEMAPPER  | -----------> |    BER     |
-              +------------+                        +---+                   | (Min-Dist) |              | CALCULATOR |
-                                                      ^                     +------------+              +------------+
-                                                      |                                                       |
-                                               Noise nk ~ CN(0, N0)                                           |
-                                               sigma*(randn + 1j*randn)                                       v
-                                                                                                    BER = mean(bk ~= b̂k)
-```
-
-### Modular Building Blocks:
-1. **Mapper ([`Single-Carrier-Digital-Modulation/src/mapper.m`](./Single-Carrier-Digital-Modulation/src/mapper.m)):**
-   - Groups input bits into symbols of $k = \log_2(M)$ bits.
-   - Converts binary bit sequences to decimal symbol indices using vectorized bit weights ($2^{k-1:-1:0}$).
-   - Normalizes constellation points to unit average symbol energy ($E_s = 1$), ensuring bit energy is consistently $E_b = E_s / k = 1/k$.
-2. **AWGN Channel ([`Single-Carrier-Digital-Modulation/src/awgn_channel.m`](./Single-Carrier-Digital-Modulation/src/awgn_channel.m)):**
-   - Generates complex Gaussian noise strictly using MATLAB's `randn`:
-     $$\sigma = \sqrt{\frac{N_0}{2}} = \sqrt{\frac{E_b}{2 \cdot 10^{(E_b/N_0)_{\text{dB}} / 10}}}$$
-     $$n_k = \sigma \cdot \left(\text{randn} + j \cdot \text{randn}\right)$$
-3. **Demapper ([`Single-Carrier-Digital-Modulation/src/demapper.m`](./Single-Carrier-Digital-Modulation/src/demapper.m)):**
-   - Implements universal Maximum Likelihood (ML) / Minimum Euclidean Distance detection:
-     $$\hat{s}_k = \arg\min_{s_m \in \mathcal{C}} |y_k - s_m|^2$$
-   - Matrix-vectorized across all received symbols without loops, decoding symbol indices back into $k$ binary bits via `bitget`.
-4. **Theoretical Calculations ([`Single-Carrier-Digital-Modulation/src/theoretical_ber.m`](./Single-Carrier-Digital-Modulation/src/theoretical_ber.m)):**
-   - Implements exact formulas and tight union bounds using the complementary error function (`erfc`) via the identity $Q(x) = \frac{1}{2} \text{erfc}(x/\sqrt{2})$, eliminating any dependency on external toolboxes.
-
----
-
-## 🔬 Mathematical Formulations & Tasks Addressed
-
-### Task 1: Multi-Modulation Comparison (BPSK, QPSK, 8PSK, 16-QAM)
-
-| Scheme | $k$ (bits/sym) | Constellation Coordinates $x_k$ | $E_s$ | $E_b$ | $d_{\min}^2 / E_b$ | Theoretical BER $P_b$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BPSK** | 1 | $\{-1, +1\}$ | 1 | 1 | 4.000 | $Q\left(\sqrt{\frac{2E_b}{N_0}}\right) = \frac{1}{2}\text{erfc}\left(\sqrt{\gamma}\right)$ |
-| **QPSK (Gray)** | 2 | $\{\pm 1 \pm j\} / \sqrt{2}$ | 1 | 0.5 | 4.000 | $Q\left(\sqrt{\frac{2E_b}{N_0}}\right) = \frac{1}{2}\text{erfc}\left(\sqrt{\gamma}\right)$ |
-| **8-PSK (Gray)** | 3 | $e^{j \pi m / 4}, \; m=0,\dots,7$ | 1 | $1/3$ | $12\sin^2(\frac{\pi}{8}) \approx 1.757$ | $\approx \frac{2}{3} Q\left(\sqrt{\frac{6E_b}{N_0}}\sin\frac{\pi}{8}\right) = \frac{1}{3}\text{erfc}\left(\sqrt{3\gamma}\sin\frac{\pi}{8}\right)$ |
-| **16-QAM (Gray)**| 4 | $(\{\pm 1, \pm 3\} + j\{\pm 1, \pm 3\})/\sqrt{10}$ | 1 | 0.25 | 1.600 | $\approx \frac{3}{8} Q\left(\sqrt{\frac{4}{5}\frac{E_b}{N_0}}\right) = \frac{3}{8}\text{erfc}\left(\sqrt{\frac{2\gamma}{5}}\right)$ |
-
-**Key Insights:**
-- **BPSK vs. QPSK:** Both curves coincide exactly. QPSK transmits two independent BPSK streams on orthogonal in-phase and quadrature axes, doubling spectral efficiency ($2\text{ bits/s/Hz}$) with **0 dB energy penalty**.
-- **8-PSK vs. 16-QAM Tradeoff:** 8-PSK has a larger normalized minimum distance ($d_{\min}^2/E_b \approx 1.76$ vs. $1.60$) and thus outperforms 16-QAM in power efficiency by $\approx 0.49\text{ dB}$ at $\text{BER} = 10^{-4}$. However, 16-QAM provides higher spectral efficiency ($4\text{ bits/s/Hz}$ vs. $3\text{ bits/s/Hz}$) by utilizing both amplitude and phase dimensions.
-
----
-
-### Task 2: QPSK Gray Mapping (Fig. 2) vs. Non-Gray Mapping (Fig. 3)
-
-The two mappings have identical decision boundaries (the four Cartesian quadrants) and identical Symbol Error Rate $P_s = 2p - p^2$, where $p = Q(\sqrt{2E_b/N_0})$. However, they differ significantly in their bit-to-symbol allocation:
-- **Gray Coded (Figure 2):** Adjacent quadrants differ by only 1 bit ($01 \leftrightarrow 11 \leftrightarrow 10 \leftrightarrow 00$). A nearest-neighbor symbol error incurs exactly **1 bit error**.
-- **Non-Gray (Figure 3):** Horizontal neighbors ($01 \leftrightarrow 10$ and $00 \leftrightarrow 11$) differ in **both bits**.
-
-#### Exact Bit Error Rate Derivation:
-$$\begin{aligned}
-P_{b,\text{Non-Gray}} &= \frac{1}{2} \Big[ 2 \cdot p(1-p) + 1 \cdot p(1-p) + 1 \cdot p^2 \Big] \\
-&= \frac{1}{2} \left[ 3p(1-p) + p^2 \right] = \frac{3}{2}p - p^2
-\end{aligned}$$
-
-At high SNR ($p \ll 1$), the ratio of bit error rates is:
-$$\lim_{\text{SNR} \to \infty} \frac{P_{b,\text{Non-Gray}}}{P_{b,\text{Gray}}} = \frac{\frac{3}{2}p}{p} = 1.5 \quad (+1.76\text{ dB in BER})$$
-
-At $\text{BER} = 10^{-4}$, non-Gray mapping requires $8.51\text{ dB}$ simulated ($8.63\text{ dB}$ theoretical) vs. $8.35\text{ dB}$ for Gray coding—a horizontal power penalty of $\approx 0.2\text{ dB}$ purely due to bit assignment!
-
----
-
-### Task 3: Coherent BFSK Signal Analysis & Power Spectral Density
-
-Given the BFSK signal set:
-$$s_i(t) = \sqrt{\frac{2E_b}{T_b}} \cos(2\pi f_i t), \quad 0 \le t \le T_b, \quad f_i = \frac{n_c + i}{T_b}, \quad i \in \{1, 2\}$$
-
-1. **Basis Functions:**
-   Because $\Delta f = f_2 - f_1 = 1/T_b$, the signals are orthogonal over $[0, T_b]$: $\int_0^{T_b} s_1(t) s_2(t) dt = 0$.  
-   The orthonormal basis is:
-   $$\phi_1(t) = \sqrt{\frac{2}{T_b}} \cos(2\pi f_1 t), \quad \phi_2(t) = \sqrt{\frac{2}{T_b}} \cos(2\pi f_2 t)$$
-   Signal vectors: $\mathbf{s}_1 = [\sqrt{E_b}, 0]^T, \; \mathbf{s}_2 = [0, \sqrt{E_b}]^T$ with $d_{\min} = \sqrt{2E_b}$.
-
-2. **Baseband Equivalent Signal & Carrier Frequency:**
-   Choosing carrier at the tone midpoint $f_c = \frac{n_c + 1.5}{T_b}$, the tone offsets are $f_{1,2} = f_c \mp \frac{1}{2T_b}$.  
-   The complex baseband envelope $s_{i,\text{bb}}(t)$ satisfying $s_i(t) = \text{Re}\{s_{i,\text{bb}}(t) e^{j2\pi f_c t}\}$ is:
-   $$s_{1,\text{bb}}(t) = \sqrt{\frac{2E_b}{T_b}} e^{-j \frac{\pi t}{T_b}}, \quad s_{2,\text{bb}}(t) = \sqrt{\frac{2E_b}{T_b}} e^{+j \frac{\pi t}{T_b}}, \quad 0 \le t \le T_b$$
-
-3. **Bit Error Rate (BER):**
-   $$P_{b,\text{BFSK}} = Q\left(\sqrt{\frac{E_b}{N_0}}\right) = \frac{1}{2}\text{erfc}\left(\sqrt{\frac{E_b}{2N_0}}\right)$$
-   BFSK suffers a **$3.0\text{ dB}$ power penalty** relative to BPSK because $d_{\min}^2 = 2E_b$ compared to $4E_b$ for antipodal BPSK.
-
-4. **Power Spectral Density (PSD):**
-   Using the midpoint carrier, the baseband signal has continuous phase at bit transitions (Sunde's FSK, modulation index $h = \Delta f T_b = 1$). Its theoretical baseband PSD contains both discrete tone lines and a continuous envelope:
-   $$S_{\text{bb}}(f) = \frac{E_b}{2T_b} \left[ \delta\left(f - \frac{1}{2T_b}\right) + \delta\left(f + \frac{1}{2T_b}\right) \right] + \frac{8E_b}{\pi^2} \frac{\cos^2(\pi f T_b)}{\left(1 - 4f^2 T_b^2\right)^2}$$
-   - Discrete lines at $f = \pm 1/(2T_b)$ carry exactly half the total transmitted power.
-   - The continuous component features spectral nulls at $f T_b = \pm 1.5, \pm 2.5, \dots$ and a steep $1/f^4$ sidelobe decay.
-
----
-
-## 📊 Summary of Experimental Results
-
-### Required $E_b/N_0$ for Target $\text{BER} = 10^{-4}$
-
-| Modulation Scheme | Theoretical (dB) | Simulated (dB) | Absolute Deviation (dB) | Energy Penalty vs. BPSK |
-| :--- | :---: | :---: | :---: | :---: |
-| **BPSK** | 8.40 | 8.41 | **+0.01** | Reference (0 dB) |
-| **QPSK (Gray)** | 8.40 | 8.35 | **-0.05** | 0.0 dB |
-| **QPSK (Non-Gray)** | 8.63 | 8.51 | **-0.12** | +0.2 dB |
-| **8-PSK** | 11.72 | 11.71 | **-0.01** | +3.3 dB |
-| **16-QAM** | 12.20 | 12.20 | **0.00** | +3.8 dB |
-| **BFSK (Coherent)** | 11.41 | 11.33 | **-0.08** | +3.0 dB |
-
-### Simulated vs. Theoretical BER at Selected $E_b/N_0$ Points ($N = 1.2 \times 10^6$ bits)
-
-| $E_b/N_0$ (dB) | BPSK (Sim / Theo) | QPSK (Sim / Theo) | 8-PSK (Sim / Theo) | 16-QAM (Sim / Theo) | BFSK (Sim / Theo) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **0** | 0.0787 / 0.0786 | 0.0788 / 0.0786 | 0.1229 / 0.1162 | 0.1407 / 0.1392 | 0.1589 / 0.1587 |
-| **2** | 0.0372 / 0.0375 | 0.0377 / 0.0375 | 0.0805 / 0.0793 | 0.0971 / 0.0976 | 0.1039 / 0.1040 |
-| **4** | 0.0126 / 0.0125 | 0.0126 / 0.0125 | 0.0459 / 0.0458 | 0.0589 / 0.0586 | 0.0565 / 0.0565 |
-| **6** | 0.0023 / 0.0024 | 0.0024 / 0.0024 | 0.0205 / 0.0205 | 0.0280 / 0.0279 | 0.0231 / 0.0230 |
-| **8** | 0.0002 / 0.0002 | 0.0002 / 0.0002 | 0.0062 / 0.0062 | 0.0091 / 0.0092 | 0.0060 / 0.0060 |
-| **10** | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.0010 / 0.0010 | 0.0017 / 0.0018 | 0.0008 / 0.0008 |
-| **12** | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.0001 / 0.0001 | 0.0001 / 0.0001 | 0.0000 / 0.0000 |
-
----
-
-## 📂 Repository Directory Layout
+## 📂 Repository Directory Structure
 
 ```text
 Digital_Comm/
-├── .gitignore                     # Ignores MATLAB .asv, caches, LaTeX build files, Python venvs
-├── README.md                      # Main repository documentation (this file)
+├── .gitignore
+├── README.md                                          # Master documentation for all 4 projects (this file)
 │
-├── part1/                   # Project Part 1 (Single Carrier Modulation & BER)
-│   ├── README.md            # Detailed specs, theory, constellation mappings & task checklist
-│   ├── specs/               # Official PDF requirements ("Project part 1 2027.pdf")
-│   ├── src/                 # Simulation code (MATLAB .m scripts & helper functions)
-│   ├── results/             # Generated BER curves, PSD plots, figures (.png, .fig, .mat)
-│   └── report/              # Final report (PDF, LaTeX source, figures)
+├── Part1-Single-Carrier-Modulation/                   # Project Part 1 (AWGN Single-Carrier Modulation)
+│   ├── README.md                                      # Detailed Part 1 documentation & formulas
+│   ├── specs/Project part 1 2027.pdf                  # Official specification sheet
+│   ├── src/                                           # Modular MATLAB simulator (main.m, mapper.m, awgn_channel.m, demapper.m, ...)
+│   ├── results/                                       # Exported BER/PSD/constellation plots (.png) & all_results_part1.mat
+│   └── report/
+│       ├── Single-Carrier Digital Modulation.pdf      # Final 38-page technical report (with Appendix A source code)
+│       └── Single-Carrier Digital Modulation.tex      # LaTeX source
 │
-├── part2/                   # Project Part 2
-│   ├── README.md            # Project 2 guidelines & task description
-│   ├── code/                 # Implementation source code
-│   ├── results/             # Simulation results & plots
-│   └── report/              # Deliverable report
+├── Part2-Rayleigh-Flat-Fading/                        # Project Part 2 (Rayleigh Flat Fading)
+│   ├── specs/Project Part 2 2027.pdf                  # Official specification sheet
+│   ├── code/                                          # Passband TX.m, rayleigh_channel.m, RX.m, Main.m, bertool wrapper
+│   ├── results/                                       # Constellation snapshots (before/after ZF) & BER validation plots
+│   └── report/
+│       └── PartII_DigitalComm_.pdf                    # Final 28-page technical report
 │
-└── part3/                   # Project Part 3
-    ├── README.md            # Project 3 guidelines & task description
-    ├── specs/               # Specification sheets & guidelines
-    ├── src/                 # Implementation source code
-    ├── results/             # Simulation results & plots
-    └── report/              # Deliverable report
+├── Part3-OFDM-Fading-Channels/                        # Project Part 3 (OFDM Fading & Repetition Coding)
+│   └── src/
+│       └── Part3.m                                    # 256-subcarrier OFDM Monte Carlo simulation (8 branches)
+│
+└── Part4-Channel-Coding/                              # Project Part 4 (Hamming & BCH Channel Coding)
+    ├── specs/Project part 4 2027.pdf                  # Official specification sheet
+    ├── src/                                           # main_part4.m, part4_hamming_bpsk.m, part4_bch_16qam.m, plots_part4.m, ...
+    ├── results/all_results_part4.mat                  # Saved Monte Carlo + analytical datasets
+    ├── figures/                                       # 5 publication-quality 300-DPI plots (fig1–fig5)
+    └── report/
+        ├── Part4_Channel_Coding_Report.pdf            # Final 25-page technical report (with Appendix A source code)
+        └── Part4_Channel_Coding_Report.tex            # LaTeX source
 ```
 
 ---
 
-## 🚀 How to Run the Code
+## 🔬 Technical Summary of All Four Parts
 
-### Requirements
-- **MATLAB** (R2021a or newer recommended) or **GNU Octave**.
-- No specialized toolboxes required (self-contained using built-in `erfc`).
+### Part 1 — Single-Carrier Digital Modulation over AWGN
+- **Lead:** Adham Mohamed ElSadiq | **Folder:** [`Part1-Single-Carrier-Modulation/`](./Part1-Single-Carrier-Modulation) | **Detailed Docs:** [`Part1-Single-Carrier-Modulation/README.md`](./Part1-Single-Carrier-Modulation/README.md)
+- **System Model:** Pure baseband equivalent AWGN transceiver (`mapper` → `awgn_channel` strictly via `randn` → minimum-Euclidean-distance ML `demapper` → BER calculator), with $N = 1.2 \times 10^6$ bits per $E_b/N_0$ point over $-2\text{ to }15\text{ dB}$ (`rng(42)`).
+- **Tasks Covered:**
+  1. **Multi-Modulation BER Comparison:** BPSK, Gray QPSK, Gray 8-PSK, and Gray 16-QAM simulated vs. theoretical BER / tight nearest-neighbor bounds.
+  2. **QPSK Bit Mapping Study:** Gray mapping (Fig. 2, $P_b = p$) vs. non-Gray mapping (Fig. 3, $P_b = \frac{3}{2}p - p^2$), confirming a $1.5\times$ high-SNR BER penalty ($\approx 0.2\text{ dB}$) at identical symbol error rate.
+  3. **Coherent Orthogonal BFSK:** Orthonormal basis functions $\phi_i(t) = \sqrt{2/T_b}\cos(2\pi f_i t)$, midpoint carrier $f_c = (n_c + 1.5)/T_b$, baseband equivalents $s_{1,2,\text{bb}}(t) = \sqrt{2E_b/T_b}\,e^{\mp j\pi t/T_b}$, BER vs. $Q(\sqrt{E_b/N_0})$ ($+3.0\text{ dB}$ penalty vs. BPSK), and Welch PSD estimate confirming discrete lines at $f = \pm 1/(2T_b)$ and $1/f^4$ sidelobe decay.
 
-### 1. Working on your Assigned Part
-- **Part 1 (Adham):** Already created as `part-1`:
-  ```bash
-  git checkout part-1
-  ```
-- **Teammates (Parts 2 & 3):** Create your own branch from `main`:
-  ```bash
-  git checkout main
-  git pull origin main
-  git checkout -b part-2   # (or part-3)
-  git push -u origin part-2
-  ```
-
-### 2. Saving and Pushing Progress
-When you finish writing code, generating plots, or updating the report:
-```bash
-# Stage your changes:
-git add part1/
-
-# Commit with a descriptive message:
-git commit -m "Implement BPSK & QPSK Monte Carlo simulation and theoretical curves"
-
-# Push to GitHub:
-git push -u origin part-1
-```
-
-### 3. Merging into `main`
-Once a project part is fully tested, verified, and its report is completed:
-1. Create a Pull Request (PR) from `part-X` into `main` on GitHub: [Digital_Comm Pull Requests](https://github.com/Euro-max/Digital_Comm/pulls).
-2. Review with the team and merge into `main`.
+| Scheme | Theory $E_b/N_0$ @ $10^{-4}$ | Simulated $E_b/N_0$ @ $10^{-4}$ | Penalty vs. BPSK |
+| :--- | :---: | :---: | :---: |
+| **BPSK** | 8.40 dB | 8.41 dB | 0.0 dB |
+| **QPSK (Gray)** | 8.40 dB | 8.35 dB | 0.0 dB |
+| **QPSK (Non-Gray, Fig. 3)** | 8.63 dB | 8.51 dB | +0.2 dB |
+| **8-PSK (Gray)** | 11.72 dB | 11.71 dB | +3.3 dB |
+| **16-QAM (Gray)** | 12.20 dB | 12.20 dB | +3.8 dB |
+| **BFSK (Coherent)** | 11.41 dB | 11.33 dB | +3.0 dB |
 
 ---
 
-## 🛠️ Tools & Prerequisites
-- **MATLAB** (R2021a or newer recommended) / **GNU Octave** / **Python 3.10+** (NumPy, SciPy, Matplotlib)
-- **Git**
+### Part 2 — Digital Modulation over Rayleigh Flat Fading Channels
+- **Lead:** Ahmed Wael Mohammed | **Folder:** [`Part2-Rayleigh-Flat-Fading/`](./Part2-Rayleigh-Flat-Fading)
+- **System Model:** Modular passband transceiver (`TX.m` → `rayleigh_channel.m` → `RX.m`, driven by `Main.m`) with $N = 100{,}000$ bits per SNR point over $E_b/N_0 = 0 : 2 : 30\text{ dB}$, symbol duration $T_s = 1\text{ ms}$, carrier $f_c = 10\text{ kHz}$, sampling rate $f_s = 200\text{ kHz}$ ($L = 200$ samples/symbol).
+- **Channel & Receiver:** Flat slow Rayleigh fading $h_k = h_r + j h_i$ with $h_r, h_i \sim \mathcal{N}(0, 1/2)$ ($\mathbb{E}[|h|^2] = 1$), Zero-Forcing (ZF) channel inversion $y_{\text{inv}}(t) = y(t)/h(t)$ under perfect CSI, carrier correlation, and hard decision decoding.
+- **Tasks & Key Findings Covered:**
+  1. Complete theoretical derivation of Rayleigh amplitude PDF $p_R(r) = 2re^{-r^2}$, uniform phase PDF, exponential power gain PDF $p_W(w) = e^{-w}$, and exact closed-form Rayleigh BER formulas for BPSK, QPSK, and 16-QAM.
+  2. Constellation plots before and after ZF channel inversion at $E_b/N_0 = 5\text{ dB}$ and $15\text{ dB}$ (`plot_constellation.m`).
+  3. Independent BER verification via MATLAB `bertool` wrapper (`berapp_bpsk_rayleigh.m`) matching built-in exact Rayleigh curves across $0\text{--}30\text{ dB}$.
+  4. Quantitative analysis of the severe Rayleigh fading penalty ($P_e \propto 1/\bar{\gamma}$ instead of exponential decay; $\sim 16.5\text{ dB}$ penalty for 16-QAM at $\text{BER} = 10^{-3}$) and irreducible BER error floor under imperfect channel estimation ($\hat{h} = h + e$).
+
+---
+
+### Part 3 — OFDM over Rayleigh Flat & Frequency-Selective Fading
+- **Lead:** Kerolos Samir Karas | **Folder:** [`Part3-OFDM-Fading-Channels/`](./Part3-OFDM-Fading-Channels)
+- **System Model (`src/Part3.m`):** 256-subcarrier OFDM transceiver simulated over $30{,}000$ frames per SNR across $E_b/N_0 = -4 : 2 : 20\text{ dB}$ using parallel execution (`parfor`), comparing **8 system branches**:
+  - **Modulations:** BPSK ($256$ coded bits/OFDM symbol) and 16-QAM ($1024$ coded bits/OFDM symbol).
+  - **Coding & Interleaving:** Uncoded vs. Rate-$1/5$ repetition code ($51$ info bits + $1$ pad for BPSK; $204$ info bits + $4$ pad for 16-QAM) with matrix block interleaving (`32×8` for BPSK, `32×32` for 16-QAM) and majority-voting hard decoding (threshold $\ge 3$).
+  - **Channels:** Rayleigh flat fading (single complex tap $h$ across all 256 subcarriers) vs. frequency-selective fading (256 independent Rayleigh subchannel gains $h_k \sim \mathcal{CN}(0,1)$ with per-subcarrier ZF equalization).
+- **Key Insight:** Under flat fading, all 5 repetitions experience the same deep fade so repetition coding yields minimal diversity gain; under frequency-selective fading + interleaving, the 5 copies see independent subchannel fades, delivering steep diversity-order-5 BER decay verified against analytical `berfading` + majority-voting curves.
+
+---
+
+### Part 4 — Channel Coding Performance over AWGN (Hamming & BCH Codes)
+- **Lead:** Adham Mohamed ElSadiq | **Folder:** [`Part4-Channel-Coding/`](./Part4-Channel-Coding)
+- **System Model:** Direct extension of Part 1's baseband AWGN architecture where $E_b/N_0$ is strictly defined per **information bit** ($E_b = E_s / (k_{\text{mod}} R_c)$, $E_c/N_0 = R_c \cdot E_b/N_0$), using adaptive Monte Carlo stopping (`main_part4.m`).
+- **Tasks & Key Findings Covered:**
+  1. **Task 1 — BPSK + Hamming $(7,4)$** ($R_c = 4/7$, rate loss $-2.43\text{ dB}$, MATLAB `encode`/`decode`): Proven algebraically and verified programmatically via `hammgen` that **$d_{\min} = 3$** ($t = 1$). Crosses uncoded BPSK only at $5.85\text{ dB}$, yielding a modest $+0.32\text{ dB}$ gain at $10^{-4}$ (asymptotic hard-decision limit $+0.58\text{ dB}$) — **generally not recommended** for hard-decision links.
+  2. **Task 2 — BPSK + Hamming $(15,11)$** ($R_c = 11/15$, rate loss $-1.35\text{ dB}$): Same $d_{\min} = 3$ ($t = 1$), but higher rate shifts crossover down to $4.02\text{ dB}$ and achieves $+0.97\text{ dB}$ gain at $10^{-4}$ / $+1.16\text{ dB}$ at $10^{-5}$ (limit $+1.66\text{ dB}$) — **clearly recommended** when transmit time is disregarded.
+  3. **Task 3 — 16-QAM + BCH $(255,131)$** ($R_c = 131/255$, $t = 18$, $d_{\min} \ge 37$, MATLAB `comm.BCHEncoder`/`comm.BCHDecoder`): Steep waterfall saves $+3.77\text{ dB}$ at $10^{-4}$ and $+4.55\text{ dB}$ at $10^{-5}$ vs. uncoded 16-QAM. Compared to **BCH-encoded QPSK** ($\eta = 1.03\text{ b/sym}$), encoded QPSK saves $\sim 3.3\text{ dB}$ at half the throughput; compared to **uncoded QPSK** (equal spectral efficiency $\eta \approx 2\text{ b/sym}$), coded 16-QAM crosses below at $8.45\text{ dB}$ and gains $+0.71\text{ dB}$ at $10^{-5}$ with zero bandwidth expansion.
+
+| Scheme | $\eta$ (info b/sym) | Req. $E_b/N_0$ @ $10^{-4}$ (Sim / Theo) | Req. $E_b/N_0$ @ $10^{-5}$ (Sim / Theo) | Coding Gain @ $10^{-4}$ / $10^{-5}$ |
+| :--- | :---: | :---: | :---: | :---: |
+| **Uncoded BPSK** | 1.000 | 8.38 / 8.40 dB | 9.57 / 9.59 dB | 0.00 / 0.00 dB |
+| **BPSK + Hamming $(7,4)$** | 0.571 | 8.10 / 8.08 dB | 9.21 / 9.17 dB | +0.32 / +0.42 dB |
+| **BPSK + Hamming $(15,11)$** | 0.733 | 7.39 / 7.43 dB | 8.28 / 8.43 dB | +0.97 / +1.16 dB |
+| **Uncoded 16-QAM** | 4.000 | 12.17 / 12.20 dB | 13.43 / 13.43 dB | 0.00 / 0.00 dB |
+| **16-QAM + BCH $(255,131)$** | 2.055 | 8.35 / 8.43 dB | 8.93 / 8.88 dB | +3.77 / +4.55 dB |
+| **Uncoded QPSK** | 2.000 | 8.41 / 8.40 dB | 9.59 / 9.59 dB | 0.00 / 0.00 dB |
+| **QPSK + BCH $(255,131)$** | 1.027 | 5.08 / 5.11 dB | 5.46 / 5.50 dB | +3.29 / +4.09 dB |
+
+---
+
+## 🚀 How to Run the Simulations
+
+### Prerequisites
+- **MATLAB** R2021a or newer (R2024a verified)
+- **Communications Toolbox** (required for Parts 2 `bertool`/`comm.ConstellationDiagram`, Part 3 `pskmod`/`qammod`/`matintrlv`/`berfading`, and Part 4 `encode`/`decode`/`comm.BCHEncoder`/`comm.BCHDecoder`; Part 1 is completely toolbox-free)
+- **Parallel Computing Toolbox** *(optional, speeds up `parfor` in Part 3)*
+
+### Quick-Start Commands (in MATLAB)
+```matlab
+% Part 1 — Single-Carrier Modulation over AWGN
+cd 'Part1-Single-Carrier-Modulation/src'
+main        % Full simulation + saves all_results_part1.mat + generates all figures
+plots       % Instant re-plotting from saved results
+
+% Part 2 — Rayleigh Flat Fading (edit mod_scheme = 'BPSK' | 'QPSK' | '16QAM' inside script)
+cd 'Part2-Rayleigh-Flat-Fading/code'
+Main                 % Runs passband BER sweep vs. theoretical Rayleigh curve
+plot_constellation   % Displays TX, pre-ZF, and post-ZF constellations
+
+% Part 3 — OFDM over Flat & Frequency-Selective Fading
+cd 'Part3-OFDM-Fading-Channels/src'
+Part3       % Runs all 8 OFDM branches (30,000 frames/SNR) and plots comparison figures
+
+% Part 4 — Channel Coding (Hamming & BCH)
+cd 'Part4-Channel-Coding/src'
+main_part4  % Runs Tasks 1–3 (~26 s), saves all_results_part4.mat, and exports 300-DPI figures
+plots_part4 % Instant re-plotting and summary tables from saved results
+```

@@ -156,7 +156,7 @@ $$s_i(t) = \sqrt{\frac{2E_b}{T_b}} \cos(2\pi f_i t), \quad 0 \le t \le T_b, \qua
 ## 📂 Repository Directory Layout
 
 ```text
-Single-Carrier-Digital-Modulation/
+Part1-Single-Carrier-Modulation/
 ├── README.md                      # Comprehensive project documentation (this file)
 │
 ├── specs/                         # Official project requirement specifications
@@ -188,7 +188,8 @@ Single-Carrier-Digital-Modulation/
 │   └── results.png                            # Numerical verification summary table
 │
 └── report/                        # Final academic report
-    └── Single-Carrier Digital Modulation.pdf  # Complete 21-page report with IEEE citations
+    ├── Single-Carrier Digital Modulation.pdf  # Complete 38-page report with Appendix A source code
+    └── Single-Carrier Digital Modulation.tex  # LaTeX source
 ```
 
 ---
@@ -202,7 +203,7 @@ Single-Carrier-Digital-Modulation/
 ### Quick Start
 1. Open MATLAB and navigate to the `src` folder:
    ```matlab
-   cd 'D:/EECE 5/Advanced Communication Systems/Projects/Single-Carrier-Digital-Modulation/src'
+   cd 'Part1-Single-Carrier-Modulation/src'
    ```
 2. **To re-run the full simulation from scratch:**
    ```matlab

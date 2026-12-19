@@ -30,6 +30,7 @@ venv/
 *.toc
 *.lot
 *.lof
+*.lol
 
 # MS Office temporary lock files
 ~$*.docx
