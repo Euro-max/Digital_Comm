@@ -27,7 +27,7 @@ This repository consolidates all **four parts** of the EECG331 Digital Communica
 | **Part 1** | **Single-Carrier Digital Modulation over AWGN**<br>BPSK, QPSK (Gray vs. Non-Gray), 8-PSK, 16-QAM, Coherent BFSK + Welch PSD | `part-1` | [`Part1-Single-Carrier-Modulation/`](./Part1-Single-Carrier-Modulation) | ✅ Complete: [Spec](./Part1-Single-Carrier-Modulation/specs/Project%20part%201%202027.pdf) · [Code](./Part1-Single-Carrier-Modulation/src) · [Results](./Part1-Single-Carrier-Modulation/results) · [Report (38 pp.)](./Part1-Single-Carrier-Modulation/report/Single-Carrier%20Digital%20Modulation.pdf) |
 | **Part 2** | **Rayleigh Flat Fading Channel Performance**<br>Passband BPSK, QPSK, 16-QAM with ZF channel inversion & `bertool` validation | `part-2` | [`Part2-Rayleigh-Flat-Fading/`](./Part2-Rayleigh-Flat-Fading) | ✅ Complete: [Spec](./Part2-Rayleigh-Flat-Fading/specs/Project%20Part%202%202027.pdf) · [Code](./Part2-Rayleigh-Flat-Fading/code) · [Results](./Part2-Rayleigh-Flat-Fading/results) · [Report (28 pp.)](./Part2-Rayleigh-Flat-Fading/report/PartII_DigitalComm_.pdf) |
 | **Part 3** | **OFDM over Flat & Frequency-Selective Fading**<br>256-subcarrier OFDM (BPSK & 16-QAM), uncoded vs. rate-1/5 repetition code + interleaving | `Part3` | [`Part3-OFDM-Fading-Channels/`](./Part3-OFDM-Fading-Channels) | ⚠️ Code Ready: [Code (`Part3.m`)](./Part3-OFDM-Fading-Channels/src/Part3.m) *(Spec PDF, saved plots, and report PDF pending)* |
-| **Part 4** | **Channel Coding Performance over AWGN**<br>BPSK + Hamming $(7,4)$ & $(15,11)$; 16-QAM + BCH $(255,131)$ vs. QPSK | `part_4` | [`Part4-Channel-Coding/`](./Part4-Channel-Coding) | ✅ Complete: [Spec](./Part4-Channel-Coding/specs/Project%20part%204%202027.pdf) · [Code](./Part4-Channel-Coding/src) · [Figures](./Part4-Channel-Coding/figures) · [Report (25 pp.)](./Part4-Channel-Coding/report/Part4_Channel_Coding_Report.pdf) |
+| **Part 4** | **Channel Coding Performance over AWGN**<br>BPSK + Hamming $(7,4)$ & $(15,11)$; 16-QAM + BCH $(255,131)$ vs. QPSK | `part_4` | [`Part4-Channel-Coding/`](./Part4-Channel-Coding) | ✅ Complete: [Spec](./Part4-Channel-Coding/specs/Project%20part%204%202027.pdf) · [Code](./Part4-Channel-Coding/src) · [Figures](./Part4-Channel-Coding/figures) · [Report (26 pp.)](./Part4-Channel-Coding/report/Part4_Channel_Coding_Report.pdf) |
 
 ---
 
@@ -62,9 +62,9 @@ Digital_Comm/
     ├── specs/Project part 4 2027.pdf                  # Official specification sheet
     ├── src/                                           # main_part4.m, part4_hamming_bpsk.m, part4_bch_16qam.m, plots_part4.m, ...
     ├── results/all_results_part4.mat                  # Saved Monte Carlo + analytical datasets
-    ├── figures/                                       # 5 publication-quality 300-DPI plots (fig1–fig5)
+    ├── figures/                                       # 6 publication-quality 300-DPI plots (fig1–fig6, incl. zoomed insets & Shannon plane)
     └── report/
-        ├── Part4_Channel_Coding_Report.pdf            # Final 25-page technical report (with Appendix A source code)
+        ├── Part4_Channel_Coding_Report.pdf            # Final 26-page technical report (with Appendix A source code)
         └── Part4_Channel_Coding_Report.tex            # LaTeX source
 ```
 
@@ -118,18 +118,18 @@ Digital_Comm/
 - **System Model:** Direct extension of Part 1's baseband AWGN architecture where $E_b/N_0$ is strictly defined per **information bit** ($E_b = E_s / (k_{\text{mod}} R_c)$, $E_c/N_0 = R_c \cdot E_b/N_0$), using adaptive Monte Carlo stopping (`main_part4.m`).
 - **Tasks & Key Findings Covered:**
   1. **Task 1 — BPSK + Hamming $(7,4)$** ($R_c = 4/7$, rate loss $-2.43\text{ dB}$, MATLAB `encode`/`decode`): Proven algebraically and verified programmatically via `hammgen` that **$d_{\min} = 3$** ($t = 1$). Crosses uncoded BPSK only at $5.85\text{ dB}$, yielding a modest $+0.32\text{ dB}$ gain at $10^{-4}$ (asymptotic hard-decision limit $+0.58\text{ dB}$) — **generally not recommended** for hard-decision links.
-  2. **Task 2 — BPSK + Hamming $(15,11)$** ($R_c = 11/15$, rate loss $-1.35\text{ dB}$): Same $d_{\min} = 3$ ($t = 1$), but higher rate shifts crossover down to $4.02\text{ dB}$ and achieves $+0.97\text{ dB}$ gain at $10^{-4}$ / $+1.16\text{ dB}$ at $10^{-5}$ (limit $+1.66\text{ dB}$) — **clearly recommended** when transmit time is disregarded.
+  2. **Task 2 — BPSK + Hamming $(15,11)$** ($R_c = 11/15$, rate loss $-1.35\text{ dB}$): Same $d_{\min} = 3$ ($t = 1$), but higher rate shifts crossover down to $4.15\text{ dB}$ and achieves $+0.97\text{ dB}$ gain at $10^{-4}$ / $+1.15\text{ dB}$ at $10^{-5}$ (limit $+1.66\text{ dB}$) — **clearly recommended** when transmit time is disregarded.
   3. **Task 3 — 16-QAM + BCH $(255,131)$** ($R_c = 131/255$, $t = 18$, $d_{\min} \ge 37$, MATLAB `comm.BCHEncoder`/`comm.BCHDecoder`): Steep waterfall saves $+3.77\text{ dB}$ at $10^{-4}$ and $+4.55\text{ dB}$ at $10^{-5}$ vs. uncoded 16-QAM. Compared to **BCH-encoded QPSK** ($\eta = 1.03\text{ b/sym}$), encoded QPSK saves $\sim 3.3\text{ dB}$ at half the throughput; compared to **uncoded QPSK** (equal spectral efficiency $\eta \approx 2\text{ b/sym}$), coded 16-QAM crosses below at $8.45\text{ dB}$ and gains $+0.71\text{ dB}$ at $10^{-5}$ with zero bandwidth expansion.
 
 | Scheme | $\eta$ (info b/sym) | Req. $E_b/N_0$ @ $10^{-4}$ (Sim / Theo) | Req. $E_b/N_0$ @ $10^{-5}$ (Sim / Theo) | Coding Gain @ $10^{-4}$ / $10^{-5}$ |
 | :--- | :---: | :---: | :---: | :---: |
-| **Uncoded BPSK** | 1.000 | 8.38 / 8.40 dB | 9.57 / 9.59 dB | 0.00 / 0.00 dB |
-| **BPSK + Hamming $(7,4)$** | 0.571 | 8.10 / 8.08 dB | 9.21 / 9.17 dB | +0.32 / +0.42 dB |
-| **BPSK + Hamming $(15,11)$** | 0.733 | 7.39 / 7.43 dB | 8.28 / 8.43 dB | +0.97 / +1.16 dB |
-| **Uncoded 16-QAM** | 4.000 | 12.17 / 12.20 dB | 13.43 / 13.43 dB | 0.00 / 0.00 dB |
-| **16-QAM + BCH $(255,131)$** | 2.055 | 8.35 / 8.43 dB | 8.93 / 8.88 dB | +3.77 / +4.55 dB |
-| **Uncoded QPSK** | 2.000 | 8.41 / 8.40 dB | 9.59 / 9.59 dB | 0.00 / 0.00 dB |
-| **QPSK + BCH $(255,131)$** | 1.027 | 5.08 / 5.11 dB | 5.46 / 5.50 dB | +3.29 / +4.09 dB |
+| **Uncoded BPSK** | 1.000 | 8.37 / 8.40 dB | 9.60 / 9.59 dB | 0.00 / 0.00 dB |
+| **BPSK + Hamming $(7,4)$** | 0.571 | 8.09 / 8.08 dB | 9.15 / 9.17 dB | +0.31 / +0.41 dB |
+| **BPSK + Hamming $(15,11)$** | 0.733 | 7.43 / 7.43 dB | 8.45 / 8.43 dB | +0.97 / +1.15 dB |
+| **Uncoded 16-QAM** | 4.000 | 12.21 / 12.20 dB | 13.48 / 13.43 dB | 0.00 / 0.00 dB |
+| **16-QAM + BCH $(255,131)$** | 2.055 | 8.42 / 8.43 dB | 8.80 / 8.88 dB | +3.77 / +4.56 dB |
+| **Uncoded QPSK** | 2.000 | 8.43 / 8.40 dB | 9.61 / 9.59 dB | 0.00 / 0.00 dB |
+| **QPSK + BCH $(255,131)$** | 1.027 | 5.10 / 5.11 dB | 5.50 / 5.50 dB | +3.29 / +4.09 dB |
 
 ---
 

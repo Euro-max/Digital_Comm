@@ -1,5 +1,5 @@
 %% Digital Communications Project - Part 4 (Channel Coding)
-% Master Simulation Script
+% Master Simulation Script (High-Precision Monte Carlo Edition)
 %
 % Implements all three requirements of Project Part 4 (continuation of Part 1):
 %   Task 1: BPSK with (7,4) Hamming code   (MATLAB encode/decode)
@@ -8,7 +8,7 @@
 %
 % All Eb/N0 values strictly refer to Energy per INFORMATION bit.
 %
-% Dependencies (all in part_4/src/):
+% Dependencies (all in Part4-Channel-Coding/src/):
 %   mapper.m, demapper.m, awgn_channel.m, theoretical_ber.m,
 %   part4_hamming_bpsk.m, part4_bch_16qam.m, plots_part4.m
 
@@ -24,20 +24,22 @@ if ~exist(results_dir, 'dir'), mkdir(results_dir); end
 if ~exist(figures_dir, 'dir'), mkdir(figures_dir); end
 addpath(src_dir);
 
-%% 1. Global Simulation Parameters
+%% 1. Global Simulation Parameters (High-Precision Grid & Adaptive Stopping)
 params.seed            = 42;                 % Fixed seed for reproducibility
-params.EbNo_ham_dB     = 0 : 0.5 : 10.5;     % Tasks 1 & 2 Eb/N0 sweep (0.5 dB step for smooth curves)
-params.EbNo_ham_fine   = linspace(0, 11, 300);
-params.EbNo_bch_dB     = 0 : 0.5 : 14;       % Task 3 Eb/N0 sweep (0.5 dB step for steep BCH waterfall)
-params.EbNo_bch_fine   = linspace(0, 14, 350);
+params.EbNo_ham_dB     = 0 : 0.5 : 10.5;     % Tasks 1 & 2 Eb/N0 sweep (0.5 dB step)
+params.EbNo_ham_fine   = linspace(0, 11, 400);
 
-% Adaptive Monte Carlo stopping criteria:
+% Task 3 Eb/N0 grid: 0.5 dB baseline + dense 0.25 dB sampling across both BCH waterfalls
+params.EbNo_bch_dB     = unique([0 : 0.5 : 14, 3.75 : 0.25 : 5.75, 6.25 : 0.25 : 9.25]);
+params.EbNo_bch_fine   = linspace(0, 14, 500);
+
+% High-precision adaptive Monte Carlo stopping criteria:
 %   Simulates batches until >= min_errors bit errors are observed OR max_bits
-%   information bits are transmitted (keeps low-SNR fast & high-SNR smooth).
-params.min_errors_ham  = 250;
-params.max_bits_ham    = 4.0e6;
-params.min_errors_bch  = 200;
-params.max_bits_bch    = 1.5e6;
+%   information bits are transmitted (gives smooth, low-variance curves down to 1e-6).
+params.min_errors_ham  = 500;
+params.max_bits_ham    = 1.5e7;
+params.min_errors_bch  = 400;
+params.max_bits_bch    = 6.0e6;
 
 fprintf('======================================================================\n');
 fprintf('  Digital Communications Project - Part 4: Channel Coding Simulation  \n');

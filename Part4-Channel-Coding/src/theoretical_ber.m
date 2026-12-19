@@ -46,38 +46,69 @@ function ber = theoretical_ber(EbNo_dB, mod_type, n_code, k_code, t_corr)
         return;
     end
 
-    % Step 2: Post-decoding BER for hard-decision bounded-distance decoding
-    % Exact closed form for Hamming (7,4) from its complete coset weight structure;
-    % tight bounded-distance analytical formula for Hamming (15,11) and BCH (255,131).
-    if n_code == 7 && k_code == 4 && t_corr == 1
-        % Exact post-decoding BER for perfect Hamming (7,4) code:
-        % i=0,1 -> 0 errors; i=2 -> 3 errors (all 21 patterns);
-        % i=3 -> 7*3 + 28*4 = 133; i=4 -> 7*4 + 28*3 = 112;
-        % i=5 -> 21*4 = 84; i=6 -> 7*7 = 49; i=7 -> 1*7 = 7.
-        q   = 1 - p;
-        ber = ( 63  * p.^2 .* q.^5 + ...
-                133 * p.^3 .* q.^4 + ...
-                112 * p.^4 .* q.^3 + ...
-                84  * p.^5 .* q.^2 + ...
-                49  * p.^6 .* q    + ...
-                7   * p.^7 ) / 7;
+    % Step 2: Post-decoding BER for hard-decision decoding
+    is_perfect_hamming = (t_corr == 1) && ...
+                         (n_code == 2^round(log2(n_code + 1)) - 1) && ...
+                         (n_code - k_code == round(log2(n_code + 1)));
+
+    if is_perfect_hamming
+        % EXACT post-decoding BER for ANY binary Hamming code (2^m - 1, 2^m - 1 - m)
+        % using its exact weight enumerator A_w derived via the MacWilliams identity
+        % from the dual simplex code (weight enumerator: 1 + n * z^((n+1)/2)):
+        %   A(z) = (1 / (n + 1)) * [(1 + z)^n + n * (1 - z)^((n+1)/2) * (1 + z)^((n-1)/2)]
+        % Since Hamming codes are perfect (radius-1 spheres around every codeword),
+        % each weight-w codeword captures 1 error pattern of weight w, w patterns of
+        % weight w-1, and (n-w) patterns of weight w+1.
+        A_w = hamming_weight_enumerator(n_code);
+        ber = zeros(size(p));
+        for idx = 1:numel(p)
+            pv = max(min(p(idx), 1 - eps), eps);
+            qv = 1 - pv;
+            acc = 0;
+            for w = 3:n_code
+                Aw = A_w(w + 1);
+                if Aw == 0, continue; end
+                term = (pv^w) * (qv^(n_code - w)) ...
+                     + w * (pv^(w - 1)) * (qv^(n_code - w + 1));
+                if w < n_code
+                    term = term + (n_code - w) * (pv^(w + 1)) * (qv^(n_code - w - 1));
+                end
+                acc = acc + w * Aw * term;
+            end
+            ber(idx) = acc / n_code;
+        end
     else
-        % Bounded-distance decoding approximation using log-gamma to avoid overflow
-        % For single-error Hamming codes (t=1), i=2 errors ALWAYS cause a 3rd bit
-        % flip (syndrome is non-zero), so weight at i=2 is 3 instead of 2.
+        % Bounded-distance decoding formula using log-gamma (avoids binomial overflow)
         ber = zeros(size(p));
         for idx = 1:numel(p)
             pi_val = max(min(p(idx), 1 - eps), eps);
             i_vec  = (t_corr + 1) : n_code;
             log_C  = gammaln(n_code + 1) - gammaln(i_vec + 1) - gammaln(n_code - i_vec + 1);
             prob_i = exp(log_C + i_vec * log(pi_val) + (n_code - i_vec) * log(1 - pi_val));
-
-            err_wt = i_vec;
-            if t_corr == 1 && (n_code == 2^round(log2(n_code + 1)) - 1)
-                % Perfect Hamming code: 2 channel errors always miscorrect to 3 bit errors
-                err_wt(1) = 3;
-            end
-            ber(idx) = sum(err_wt .* prob_i) / n_code;
+            ber(idx) = sum(i_vec .* prob_i) / n_code;
         end
     end
+end
+
+function A_w = hamming_weight_enumerator(n)
+% HAMMING_WEIGHT_ENUMERATOR Exact weight distribution A_0..A_n of binary Hamming(n,k).
+    poly_1pz = [1, 1];       % (1 + z)
+    poly_1mz = [1, -1];      % (1 - z)
+
+    p1 = 1;
+    for j = 1:n
+        p1 = conv(p1, poly_1pz);
+    end
+
+    p2 = 1;
+    for j = 1:((n + 1) / 2)
+        p2 = conv(p2, poly_1mz);
+    end
+    for j = 1:((n - 1) / 2)
+        p2 = conv(p2, poly_1pz);
+    end
+
+    % Polynomial coefficients ordered from z^0 to z^n (symmetric in [1,1], careful with [1,-1])
+    % Note: conv([1,-1],...) puts constant term FIRST (index 1 = z^0) when written [1, -1]!
+    A_w = round((p1 + n * p2) / (n + 1));
 end

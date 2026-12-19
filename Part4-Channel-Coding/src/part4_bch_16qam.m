@@ -94,9 +94,14 @@ function ber_vec = simulate_uncoded_mod(EbNo_dB, mod_type, min_errors, max_bits)
 
     num_snr        = length(EbNo_dB);
     ber_vec        = zeros(1, num_snr);
-    bits_per_batch = 40000;   % Divisible by both k_mod = 2 (QPSK) and k_mod = 4 (16-QAM)
+    bits_per_batch = 100000;  % Divisible by both k_mod = 2 (QPSK) and k_mod = 4 (16-QAM)
 
     for s = 1:num_snr
+        theo_pt = theoretical_ber(EbNo_dB(s), mod_type);
+        if theo_pt < 5e-7
+            ber_vec(s) = 0;
+            continue;
+        end
         total_err  = 0;
         total_bits = 0;
 
@@ -127,17 +132,16 @@ function ber_vec = simulate_bch_mod(EbNo_dB, mod_type, n_bch, k_bch, bchEnc, bch
     ber_vec = zeros(1, num_snr);
     Rc      = k_bch / n_bch;
 
-    % 200 codewords per batch (multiple of 4):
-    %   Info  bits/batch = 200 * 131 = 26,200
-    %   Coded bits/batch = 200 * 255 = 51,000  (12,750 16-QAM or 25,500 QPSK symbols)
-    num_cw_batch   = 200;
+    % 400 codewords per batch (multiple of 4):
+    %   Info  bits/batch = 400 * 131 = 52,400
+    %   Coded bits/batch = 400 * 255 = 102,000 (25,500 16-QAM or 51,000 QPSK symbols)
+    num_cw_batch   = 400;
     bits_per_batch = num_cw_batch * k_bch;
 
     for s = 1:num_snr
-        % Quick analytical guard: if theoretical BER is far below simulation
-        % resolution (< 1e-8), skip unnecessary runtime after one check
+        % Quick analytical guard: skip SNR points far below simulation resolution
         theo_pt = theoretical_ber(EbNo_dB(s), mod_type, n_bch, k_bch, bchnumerr(n_bch, k_bch));
-        if theo_pt < 1e-8
+        if theo_pt < 5e-7
             ber_vec(s) = 0;
             continue;
         end
