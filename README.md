@@ -27,7 +27,7 @@ This repository consolidates all **four parts** of the EECG331 Digital Communica
 | **Part 1** | **Single-Carrier Digital Modulation over AWGN**<br>BPSK, QPSK (Gray vs. Non-Gray), 8-PSK, 16-QAM, Coherent BFSK + Welch PSD | `part-1` | [`Part1-Single-Carrier-Modulation/`](./Part1-Single-Carrier-Modulation) | ✅ Complete: [Spec](./Part1-Single-Carrier-Modulation/specs/Project%20part%201%202027.pdf) · [Code](./Part1-Single-Carrier-Modulation/src) · [Results](./Part1-Single-Carrier-Modulation/results) · [Report (38 pp.)](./Part1-Single-Carrier-Modulation/report/Single-Carrier%20Digital%20Modulation.pdf) |
 | **Part 2** | **Rayleigh Flat Fading Channel Performance**<br>Passband BPSK, QPSK, 16-QAM with ZF channel inversion & `bertool` validation | `part-2` | [`Part2-Rayleigh-Flat-Fading/`](./Part2-Rayleigh-Flat-Fading) | ✅ Complete: [Spec](./Part2-Rayleigh-Flat-Fading/specs/Project%20Part%202%202027.pdf) · [Code](./Part2-Rayleigh-Flat-Fading/code) · [Results](./Part2-Rayleigh-Flat-Fading/results) · [Report (28 pp.)](./Part2-Rayleigh-Flat-Fading/report/PartII_DigitalComm_.pdf) |
 | **Part 3** | **OFDM over Flat & Frequency-Selective Fading**<br>256-subcarrier OFDM (BPSK & 16-QAM), uncoded vs. rate-1/5 repetition code + interleaving | `Part3` | [`Part3-OFDM-Fading-Channels/`](./Part3-OFDM-Fading-Channels) | ⚠️ Code Ready: [Code (`Part3.m`)](./Part3-OFDM-Fading-Channels/src/Part3.m) *(Spec PDF, saved plots, and report PDF pending)* |
-| **Part 4** | **Channel Coding Performance over AWGN**<br>BPSK + Hamming $(7,4)$ & $(15,11)$; 16-QAM + BCH $(255,131)$ vs. QPSK | `part_4` | [`Part4-Channel-Coding/`](./Part4-Channel-Coding) | ✅ Complete: [Spec](./Part4-Channel-Coding/specs/Project%20part%204%202027.pdf) · [Code](./Part4-Channel-Coding/src) · [Figures](./Part4-Channel-Coding/figures) · [Report (26 pp.)](./Part4-Channel-Coding/report/Part4_Channel_Coding_Report.pdf) |
+| **Part 4** | **Channel Coding Performance over AWGN**<br>BPSK + Hamming $(7,4)$ & $(15,11)$; 16-QAM + BCH $(255,131)$ vs. QPSK | `part_4` | [`Part4-Channel-Coding/`](./Part4-Channel-Coding) | ✅ Complete: [Spec](./Part4-Channel-Coding/specs/Project%20part%204%202027.pdf) · [Code](./Part4-Channel-Coding/src) · [Figures](./Part4-Channel-Coding/figures) · [Report (41 pp.)](./Part4-Channel-Coding/report/Part4_Channel_Coding_Report.pdf) |
 
 ---
 
@@ -64,7 +64,7 @@ Digital_Comm/
     ├── results/all_results_part4.mat                  # Saved Monte Carlo + analytical datasets
     ├── figures/                                       # 6 publication-quality 300-DPI plots (fig1–fig6, incl. zoomed insets & Shannon plane)
     └── report/
-        ├── Part4_Channel_Coding_Report.pdf            # Final 26-page technical report (with Appendix A source code)
+        ├── Part4_Channel_Coding_Report.pdf            # Final 41-page technical report (with Table A.1 & complete Appendix A source code)
         └── Part4_Channel_Coding_Report.tex            # LaTeX source
 ```
 

@@ -226,7 +226,7 @@ set(ax1_in, 'YScale', 'log', 'FontSize', 9, 'LineWidth', 1.0, ...
             'GridAlpha', 0.35, 'MinorGridAlpha', 0.15);
 grid(ax1_in, 'on'); grid(ax1_in, 'minor');
 xlim(ax1_in, [7.3, 9.8]); ylim(ax1_in, [8e-6, 5e-4]);
-title(ax1_in, 'Zoom: Coding Gain Region (7.3–9.8 dB)', 'FontSize', 9.5, 'FontWeight', 'bold');
+title(ax1_in, 'Zoom: Coding Gain Region (7.3-9.8 dB)', 'FontSize', 9.5, 'FontWeight', 'bold');
 xlabel(ax1_in, '$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 9.5);
 ylabel(ax1_in, 'BER', 'Interpreter', 'latex', 'FontSize', 9.5);
 
@@ -359,7 +359,7 @@ set(ax3_in, 'YScale', 'log', 'FontSize', 9, 'LineWidth', 1.0, ...
             'GridAlpha', 0.35, 'MinorGridAlpha', 0.15);
 grid(ax3_in, 'on'); grid(ax3_in, 'minor');
 xlim(ax3_in, [7.0, 9.8]); ylim(ax3_in, [5e-6, 5e-4]);
-title(ax3_in, 'Zoom: High-SNR Separation (7.0–9.8 dB)', 'FontSize', 9.5, 'FontWeight', 'bold');
+title(ax3_in, 'Zoom: High-SNR Separation (7.0-9.8 dB)', 'FontSize', 9.5, 'FontWeight', 'bold');
 xlabel(ax3_in, '$E_b/N_0$ (dB)', 'Interpreter', 'latex', 'FontSize', 9.5);
 ylabel(ax3_in, 'BER', 'Interpreter', 'latex', 'FontSize', 9.5);
 
@@ -392,7 +392,7 @@ semilogy(ax4, bch.EbNo_fine, bch.theo_qpsk_bch_fine, '-.', 'Color', c_orange, 'L
          'HandleVisibility', 'off');
 plot_sim_crisp(ax4, bch.EbNo_dB, bch.sim_qpsk_bch, 'd', c_orange, 7.2);
 
-% Clean combined legend entries (1 column in empty top-right — ZERO overlap!)
+% Clean combined legend entries (1 column in empty top-right -- ZERO overlap!)
 h4_16u = plot(ax4, NaN, NaN, '-s', 'Color', c_purple, 'LineWidth', 2.1, 'MarkerSize', 6.8, ...
               'MarkerFaceColor', 'w', 'DisplayName', 'Uncoded 16-QAM ($\eta = 4.00$ b/sym)');
 h4_16b = plot(ax4, NaN, NaN, '-^', 'Color', c_green, 'LineWidth', 2.3, 'MarkerSize', 7.2, ...
@@ -621,7 +621,7 @@ grid(ax6b, 'on');
 xlim(ax6b, [-2.5, 15.2]); ylim(ax6b, [0.1, 4.4]);
 xlabel(ax6b, 'Required $E_b/N_0$ at $\mathrm{BER} = 10^{-5}$ (dB)', 'Interpreter', 'latex', 'FontSize', 11.5);
 ylabel(ax6b, 'Spectral Efficiency $\eta = k_{\mathrm{mod}} R_c$ (info bits/sym)', 'Interpreter', 'latex', 'FontSize', 11.5);
-title(ax6b, '(b) Power–Bandwidth Plane vs. Shannon Limit', 'FontSize', 11.5, 'FontWeight', 'bold');
+title(ax6b, '(b) Power-Bandwidth Plane vs. Shannon Limit', 'FontSize', 11.5, 'FontWeight', 'bold');
 legend(ax6b, 'Location', 'northwest', 'FontSize', 9.2);
 
 save_fig(f6, figures_dir, 'fig6_coding_gain_and_efficiency', export_figs);
