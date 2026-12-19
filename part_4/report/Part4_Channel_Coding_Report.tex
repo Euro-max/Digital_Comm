@@ -611,7 +611,7 @@ QPSK + BCH $(255,131)$  & $1.027$ & $5.10$ / $5.11$ & $5.50^*$ / $5.50$ & $+3.29
 
 \subsection*{Key Engineering Takeaways}
 \begin{itemize}[leftmargin=*,itemsep=3pt]
-  \item \textbf{Simulation--Theory Agreement:} Across all seven schemes, simulated $\EbNo$ crossings agree with analytical hard-decision curves within $0.02\text{--}0.15\text{ dB}$, validating the baseband mapper, coded-rate AWGN scaling, ML demapper, and channel codecs.
+  \item \textbf{Simulation--Theory Agreement:} Across all seven schemes, simulated $\EbNo$ crossings agree with analytical hard-decision curves within $0.00\text{--}0.08\text{ dB}$, validating the baseband mapper, coded-rate AWGN scaling, ML demapper, and channel codecs.
   \item \textbf{Code Rate Matters for Weak Codes:} Comparing $(7,4)$ and $(15,11)$ Hamming codes proves that increasing block length while keeping $d_{\min} = 3$ cuts the rate penalty by over $1\text{ dB}$, turning a barely useful code into an effective $+1.0\text{--}1.2\text{ dB}$ scheme.
   \item \textbf{Long Multi-Error Codes Dominate at Low BER:} The $(255,131)$ BCH code ($t=18$) produces sharp waterfall gains exceeding $3.3\text{--}4.5\text{ dB}$, demonstrating both the power--bandwidth trade-off against encoded QPSK ($\sim 3.3\text{ dB}$ less power for half the throughput) and bandwidth-preserving coded modulation gain over uncoded QPSK at $\text{BER} \le 10^{-5}$.
 \end{itemize}
@@ -634,353 +634,50 @@ QPSK + BCH $(255,131)$  & $1.027$ & $5.10$ / $5.11$ & $5.50^*$ / $5.50$ & $+3.29
 \appendix
 \chapter{MATLAB Source Code}
 \label{app:code}
-This appendix presents the modular MATLAB scripts developed to execute the channel coding simulations, evaluate analytical BER expressions, and generate the performance figures reported in Chapter~4.
+This appendix contains the complete MATLAB source of Project Part~IV, exactly as used to produce all numerical tables and figures in this report. To reproduce the results, place all files in the \texttt{src/} folder and run \texttt{main\_part4.m}; it executes all high-precision Monte Carlo simulations, saves \texttt{all\_results\_part4.mat}, and calls \texttt{plots\_part4.m} to generate all six 300-DPI figures. The same code is also available on the GitHub repository: \url{https://github.com/Euro-max/Digital_Comm}
 
-\begin{lstlisting}[caption={Master simulation script (\texttt{main\_part4.m}).},label={lst:main}]
-%% Digital Communications Project - Part 4 (Master Script)
-clc; clear; close all;
+\begin{table}[H]
+\centering
+\caption{Source files and their roles.}
+\label{tab:src_files}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|p{9.8cm}|}
+\hline
+\textbf{File} & \textbf{Role}\\
+\hline
+\texttt{main\_part4.m} & Master script: configures high-precision Monte Carlo parameters, runs Tasks~1--3, saves \texttt{all\_results\_part4.mat}, and invokes \texttt{plots\_part4.m}\\
+\hline
+\texttt{mapper.m} & Gray-coded baseband symbol mapper (BPSK, QPSK, 16-QAM) normalized to unit symbol energy ($E_s = 1$)\\
+\hline
+\texttt{awgn\_channel.m} & Baseband AWGN generator strictly using \texttt{randn} with code-rate scaling ($E_b = E_s / (k_{\text{mod}} R_c)$)\\
+\hline
+\texttt{demapper.m} & Vectorized hard-decision Minimum Euclidean Distance (ML) symbol-to-bit demapper\\
+\hline
+\texttt{theoretical\_ber.m} & Analytical BER: exact uncoded curves, exact MacWilliams weight-enumerator BER for Hamming $(7,4)$ and $(15,11)$, and log-gamma stabilized BCH $(255,131)$ BER\\
+\hline
+\texttt{part4\_hamming\_bpsk.m} & Tasks~1 \& 2 simulator: BPSK with Hamming $(7,4)$ and $(15,11)$ via MATLAB \texttt{encode}/\texttt{decode} plus programmatic $d_{\min}$ verification via \texttt{hammgen}\\
+\hline
+\texttt{part4\_bch\_16qam.m} & Task~3 simulator: 16-QAM and QPSK with BCH $(255,131)$ ($t=18$) via \texttt{comm.BCHEncoder}/\texttt{comm.BCHDecoder} alongside uncoded baselines\\
+\hline
+\texttt{plots\_part4.m} & Master plotting and reporting script: prints Tables~1--5 and exports all six 300-DPI figures (including zoomed insets and the Shannon efficiency dashboard)\\
+\hline
+\end{tabular}
+\end{table}
 
-src_dir     = fileparts(mfilename('fullpath'));
-part4_dir   = fileparts(src_dir);
-results_dir = fullfile(part4_dir, 'results');
-figures_dir = fullfile(part4_dir, 'figures');
-if ~exist(results_dir, 'dir'), mkdir(results_dir); end
-if ~exist(figures_dir, 'dir'), mkdir(figures_dir); end
-addpath(src_dir);
+\lstinputlisting[caption={Master simulation script (\texttt{main\_part4.m}).},label={lst:main}]{../src/main_part4.m}
 
-%% 1. Global Simulation Parameters
-params.seed           = 42;
-params.EbNo_ham_dB    = 0 : 0.5 : 10.5;
-params.EbNo_ham_fine  = linspace(0, 11, 300);
-params.EbNo_bch_dB    = 0 : 0.5 : 14;
-params.EbNo_bch_fine  = linspace(0, 14, 350);
-params.min_errors_ham = 250;
-params.max_bits_ham   = 4.0e6;
-params.min_errors_bch = 200;
-params.max_bits_bch   = 1.5e6;
+\lstinputlisting[caption={Baseband Gray-coded mapper (\texttt{mapper.m}).},label={lst:mapper}]{../src/mapper.m}
 
-t_start = tic;
+\lstinputlisting[caption={AWGN channel with information-bit $\EbNo$ scaling (\texttt{awgn\_channel.m}).},label={lst:awgn}]{../src/awgn_channel.m}
 
-%% 2. Tasks 1 & 2: BPSK with (7,4) and (15,11) Hamming Codes
-ham = part4_hamming_bpsk(params.EbNo_ham_dB, params.EbNo_ham_fine, ...
-                         params.min_errors_ham, params.max_bits_ham, params.seed);
+\lstinputlisting[caption={Hard-decision minimum Euclidean distance demapper (\texttt{demapper.m}).},label={lst:demapper}]{../src/demapper.m}
 
-%% 3. Task 3: 16-QAM with (255,131) BCH Code vs. QPSK
-bch = part4_bch_16qam(params.EbNo_bch_dB, params.EbNo_bch_fine, ...
-                      params.min_errors_bch, params.max_bits_bch, params.seed + 1);
+\lstinputlisting[caption={Analytical uncoded, exact MacWilliams Hamming, and BCH BER (\texttt{theoretical\_ber.m}).},label={lst:theo}]{../src/theoretical_ber.m}
 
-elapsed_sec = toc(t_start);
+\lstinputlisting[caption={Tasks 1 \& 2 Hamming $(7,4)$ and $(15,11)$ BPSK simulator (\texttt{part4\_hamming\_bpsk.m}).},label={lst:hamming}]{../src/part4_hamming_bpsk.m}
 
-%% 4. Save Results & Generate Plots
-mat_path = fullfile(results_dir, 'all_results_part4.mat');
-save(mat_path, 'params', 'ham', 'bch', 'elapsed_sec');
-plots_part4;
-\end{lstlisting}
+\lstinputlisting[caption={Task 3 16-QAM and QPSK with $(255,131)$ BCH simulator (\texttt{part4\_bch\_16qam.m}).},label={lst:bch}]{../src/part4_bch_16qam.m}
 
-\begin{lstlisting}[caption={Tasks 1 \& 2 Hamming $(7,4)$ and $(15,11)$ BPSK simulator (\texttt{part4\_hamming\_bpsk.m}).},label={lst:hamming}]
-function ham = part4_hamming_bpsk(EbNo_dB, EbNo_fine, min_errors, max_bits, seed)
-    rng(seed);
-
-    %% 1. Code Parameters & Minimum Distance Verification (hammgen)
-    ham.codes = struct( ...
-        'name',  {'Hamming (7,4)', 'Hamming (15,11)'}, ...
-        'n',     {7, 15},   'k', {4, 11}, 'm', {3, 4}, 't', {1, 1}, ...
-        'Rc',    {4/7, 11/15}, 'd_min', {0, 0});
-
-    for c = 1:2
-        [~, G] = hammgen(ham.codes(c).m);
-        ham.codes(c).G                  = G;
-        ham.codes(c).d_min              = compute_linear_dmin(G);
-        ham.codes(c).rate_loss_dB       = 10 * log10(ham.codes(c).Rc);
-        ham.codes(c).asymp_hard_gain_dB = 10 * log10(ham.codes(c).Rc * (ham.codes(c).t + 1));
-    end
-
-    %% 2. Analytical BER Curves
-    ham.EbNo_dB           = EbNo_dB;
-    ham.EbNo_fine         = EbNo_fine;
-    ham.theo_uncoded      = theoretical_ber(EbNo_dB,   'BPSK');
-    ham.theo_uncoded_fine = theoretical_ber(EbNo_fine, 'BPSK');
-    ham.theo_74           = theoretical_ber(EbNo_dB,   'BPSK', 7,  4,  1);
-    ham.theo_74_fine      = theoretical_ber(EbNo_fine, 'BPSK', 7,  4,  1);
-    ham.theo_1511         = theoretical_ber(EbNo_dB,   'BPSK', 15, 11, 1);
-    ham.theo_1511_fine    = theoretical_ber(EbNo_fine, 'BPSK', 15, 11, 1);
-
-    %% 3. Monte Carlo Simulations (Uncoded, Hamming 7/4, Hamming 15/11)
-    ham.sim_uncoded = simulate_bpsk_scheme(EbNo_dB, 1,  1,  min_errors, max_bits);
-    ham.sim_74      = simulate_bpsk_scheme(EbNo_dB, 7,  4,  min_errors, max_bits);
-    ham.sim_1511    = simulate_bpsk_scheme(EbNo_dB, 15, 11, min_errors, max_bits);
-end
-
-function ber_vec = simulate_bpsk_scheme(EbNo_dB, n, k, min_errors, max_bits)
-    num_snr          = length(EbNo_dB);
-    ber_vec          = zeros(1, num_snr);
-    Rc               = k / n;
-    is_coded         = (n > k);
-    blocks_per_batch = round(40000 / k);
-    bits_per_batch   = blocks_per_batch * k;
-
-    for s = 1:num_snr
-        if is_coded
-            theo_pt = theoretical_ber(EbNo_dB(s), 'BPSK', n, k, 1);
-        else
-            theo_pt = theoretical_ber(EbNo_dB(s), 'BPSK');
-        end
-        if theo_pt < 1e-7, ber_vec(s) = 0; continue; end
-
-        total_err = 0; total_bits = 0;
-        while (total_err < min_errors) && (total_bits < max_bits)
-            % Generate info bits -> Hamming encode -> BPSK map -> AWGN -> Demap -> Decode
-            info_bits = randi([0 1], blocks_per_batch, k);
-            if is_coded
-                coded_mat  = encode(info_bits, n, k, 'hamming/binary');
-                coded_bits = reshape(coded_mat.', 1, []);
-            else
-                coded_bits = info_bits(:).';
-            end
-
-            [tx_sym, k_mod, const] = mapper(coded_bits, 'BPSK');
-            rx_sym        = awgn_channel(tx_sym, EbNo_dB(s), k_mod, Rc);
-            rx_coded_bits = demapper(rx_sym, const, k_mod);
-
-            if is_coded
-                rx_coded_mat = reshape(rx_coded_bits, n, []).';
-                dec_mat      = decode(rx_coded_mat, n, k, 'hamming/binary');
-                rx_info_bits = dec_mat(:);
-            else
-                rx_info_bits = rx_coded_bits(:);
-            end
-
-            total_err  = total_err  + sum(info_bits(:) ~= rx_info_bits);
-            total_bits = total_bits + bits_per_batch;
-        end
-        ber_vec(s) = total_err / total_bits;
-    end
-end
-
-function d_min = compute_linear_dmin(G)
-    % Enumerate all non-zero codewords u*G (mod 2) to find exact d_min
-    k   = size(G, 1);
-    idx = (1 : (2^k - 1)).';
-    U   = zeros(length(idx), k);
-    for b = 1:k, U(:, b) = bitget(idx, k - b + 1); end
-    d_min = min(sum(mod(U * G, 2), 2));
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Task 3 16-QAM and QPSK with $(255,131)$ BCH simulator (\texttt{part4\_bch\_16qam.m}).},label={lst:bch}]
-function bch = part4_bch_16qam(EbNo_dB, EbNo_fine, min_errors, max_bits, seed)
-    rng(seed);
-
-    %% 1. BCH(255,131) Parameters & Spectral Efficiencies
-    n_bch = 255; k_bch = 131;
-    t_bch = bchnumerr(n_bch, k_bch);   % t = 18
-    Rc    = k_bch / n_bch;
-
-    bch.n = n_bch; bch.k = k_bch; bch.t = t_bch;
-    bch.d_min_bound       = 2 * t_bch + 1;
-    bch.Rc                = Rc;
-    bch.rate_loss_dB      = 10 * log10(Rc);
-    bch.eta_16qam_uncoded = 4;       bch.eta_16qam_coded = 4 * Rc;
-    bch.eta_qpsk_uncoded  = 2;       bch.eta_qpsk_coded  = 2 * Rc;
-    bch.EbNo_dB           = EbNo_dB; bch.EbNo_fine       = EbNo_fine;
-
-    %% 2. Analytical BER Curves
-    bch.theo_16qam_uncoded      = theoretical_ber(EbNo_dB,   '16QAM');
-    bch.theo_16qam_uncoded_fine = theoretical_ber(EbNo_fine, '16QAM');
-    bch.theo_16qam_bch          = theoretical_ber(EbNo_dB,   '16QAM', n_bch, k_bch, t_bch);
-    bch.theo_16qam_bch_fine     = theoretical_ber(EbNo_fine, '16QAM', n_bch, k_bch, t_bch);
-    bch.theo_qpsk_uncoded       = theoretical_ber(EbNo_dB,   'QPSK');
-    bch.theo_qpsk_uncoded_fine  = theoretical_ber(EbNo_fine, 'QPSK');
-    bch.theo_qpsk_bch           = theoretical_ber(EbNo_dB,   'QPSK',  n_bch, k_bch, t_bch);
-    bch.theo_qpsk_bch_fine      = theoretical_ber(EbNo_fine, 'QPSK',  n_bch, k_bch, t_bch);
-
-    %% 3. BCH Encoder/Decoder & Monte Carlo Simulations
-    bchEnc = comm.BCHEncoder(n_bch, k_bch);
-    bchDec = comm.BCHDecoder(n_bch, k_bch);
-
-    bch.sim_16qam_uncoded = simulate_uncoded_mod(EbNo_dB, '16QAM', min_errors, max_bits);
-    bch.sim_16qam_bch     = simulate_bch_mod(EbNo_dB, '16QAM', n_bch, k_bch, bchEnc, bchDec, min_errors, max_bits);
-    bch.sim_qpsk_uncoded  = simulate_uncoded_mod(EbNo_dB, 'QPSK',  min_errors, max_bits);
-    bch.sim_qpsk_bch      = simulate_bch_mod(EbNo_dB, 'QPSK',  n_bch, k_bch, bchEnc, bchDec, min_errors, max_bits);
-end
-
-function ber_vec = simulate_uncoded_mod(EbNo_dB, mod_type, min_errors, max_bits)
-    num_snr = length(EbNo_dB); ber_vec = zeros(1, num_snr);
-    bits_per_batch = 40000;
-    for s = 1:num_snr
-        total_err = 0; total_bits = 0;
-        while (total_err < min_errors) && (total_bits < max_bits)
-            tx_bits = randi([0 1], 1, bits_per_batch);
-            [tx_sym, k_mod, const] = mapper(tx_bits, mod_type);
-            rx_sym  = awgn_channel(tx_sym, EbNo_dB(s), k_mod, 1);
-            rx_bits = demapper(rx_sym, const, k_mod);
-            total_err  = total_err  + sum(tx_bits ~= rx_bits);
-            total_bits = total_bits + bits_per_batch;
-        end
-        ber_vec(s) = total_err / total_bits;
-    end
-end
-
-function ber_vec = simulate_bch_mod(EbNo_dB, mod_type, n_bch, k_bch, bchEnc, bchDec, min_errors, max_bits)
-    % 200 codewords/batch (multiple of 4) aligns 255-bit codewords to 2- and 4-bit symbols
-    num_snr = length(EbNo_dB); ber_vec = zeros(1, num_snr);
-    Rc = k_bch / n_bch; bits_per_batch = 200 * k_bch;
-
-    for s = 1:num_snr
-        theo_pt = theoretical_ber(EbNo_dB(s), mod_type, n_bch, k_bch, bchnumerr(n_bch, k_bch));
-        if theo_pt < 1e-8, ber_vec(s) = 0; continue; end
-
-        total_err = 0; total_bits = 0;
-        while (total_err < min_errors) && (total_bits < max_bits)
-            % Generate info bits -> BCH encode -> Map -> AWGN -> Demap -> BCH decode
-            info_bits  = randi([0 1], bits_per_batch, 1);
-            coded_bits = bchEnc(info_bits);
-            [tx_sym, k_mod, const] = mapper(coded_bits.', mod_type);
-            rx_sym        = awgn_channel(tx_sym, EbNo_dB(s), k_mod, Rc);
-            rx_coded_bits = demapper(rx_sym, const, k_mod);
-            rx_info_bits  = bchDec(rx_coded_bits.');
-
-            total_err  = total_err  + sum(info_bits ~= rx_info_bits);
-            total_bits = total_bits + bits_per_batch;
-        end
-        ber_vec(s) = total_err / total_bits;
-    end
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Baseband Gray-coded mapper (\texttt{mapper.m}).},label={lst:mapper}]
-function [symbols, k_mod, constellation] = mapper(bits, mod_type)
-    bits = bits(:).'; mod_type = upper(strtrim(mod_type));
-
-    % Define unit-energy (Es = 1) Gray-coded constellation lookup table
-    switch mod_type
-        case 'BPSK'
-            k_mod = 1; constellation = [-1, +1];
-        case 'QPSK'
-            k_mod = 2; constellation = [-1-1j, -1+1j, +1-1j, +1+1j] / sqrt(2);
-        case '16QAM'
-            k_mod = 4; levels = [-3, -1, +3, +1];
-            constellation = zeros(1, 16);
-            for idx = 0:15
-                constellation(idx + 1) = levels(floor(idx/4)+1) + 1j*levels(mod(idx,4)+1);
-            end
-            constellation = constellation / sqrt(10);
-        otherwise
-            error('Unsupported modulation type: %s', mod_type);
-    end
-
-    % Map k_mod-bit blocks directly to complex symbols
-    bit_groups  = reshape(bits, k_mod, []).';
-    weights     = 2.^(k_mod - 1 : -1 : 0).';
-    sym_indices = (bit_groups * weights).' + 1;
-    symbols     = constellation(sym_indices);
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={AWGN channel with information-bit $\EbNo$ scaling (\texttt{awgn\_channel.m}).},label={lst:awgn}]
-function [rx_symbols, noise] = awgn_channel(tx_symbols, EbNo_dB, k_mod, code_rate)
-    if nargin < 4 || isempty(code_rate), code_rate = 1; end
-
-    % Scale noise variance so Eb/N0 refers to Energy per INFORMATION bit
-    EbNo_lin   = 10^(EbNo_dB / 10);
-    Es         = 1;
-    Eb         = Es / (k_mod * code_rate);
-    N0         = Eb / EbNo_lin;
-    sigma      = sqrt(N0 / 2);
-
-    % Add independent complex Gaussian noise (variance N0/2 per I/Q axis)
-    noise      = sigma * (randn(size(tx_symbols)) + 1j * randn(size(tx_symbols)));
-    rx_symbols = tx_symbols + noise;
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Hard-decision minimum Euclidean distance demapper (\texttt{demapper.m}).},label={lst:demapper}]
-function [rx_bits, decided_symbols] = demapper(rx_symbols, constellation, k_mod)
-    rx_col = rx_symbols(:); const_row = constellation(:).';
-
-    % Maximum Likelihood (minimum Euclidean distance) symbol decision
-    diff_mat        = rx_col - const_row;
-    dist_sq         = real(diff_mat).^2 + imag(diff_mat).^2;
-    [~, min_idx]    = min(dist_sq, [], 2);
-    decided_symbols = const_row(min_idx);
-
-    % Convert decided symbol indices back to k_mod binary bits (MSB first)
-    dec_values = min_idx - 1;
-    bit_matrix = zeros(length(dec_values), k_mod);
-    for b = 1:k_mod, bit_matrix(:, b) = bitget(dec_values, k_mod - b + 1); end
-    rx_bits = reshape(bit_matrix.', 1, []);
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Analytical uncoded and hard-decision coded BER (\texttt{theoretical\_ber.m}).},label={lst:theo}]
-function ber = theoretical_ber(EbNo_dB, mod_type, n_code, k_code, t_corr)
-    if nargin < 3 || isempty(n_code), n_code = 1; k_code = 1; t_corr = 0; end
-
-    Rc = k_code / n_code;
-    gamma_c = Rc * 10.^(EbNo_dB / 10);   % Coded bit SNR Ec/N0 = Rc * (Eb/N0)
-
-    % Stage 1: Raw channel BER p before decoding
-    switch upper(strtrim(mod_type))
-        case {'BPSK', 'QPSK'}
-            p = 0.5 * erfc(sqrt(gamma_c));
-        case '16QAM'
-            a = sqrt((2 / 5) * gamma_c);
-            p = (3/8) * erfc(a) + (1/4) * erfc(3*a) - (1/8) * erfc(5*a);
-        otherwise
-            error('Unsupported modulation type: %s', mod_type);
-    end
-    if n_code == 1 && k_code == 1, ber = p; return; end
-
-    % Stage 2: Post-decoding hard-decision BER
-    if n_code == 7 && k_code == 4 && t_corr == 1
-        % Exact Hamming (7,4) post-decoding BER from weight enumerator
-        q   = 1 - p;
-        ber = (63*p.^2.*q.^5 + 133*p.^3.*q.^4 + 112*p.^4.*q.^3 + ...
-               84*p.^5.*q.^2 + 49*p.^6.*q + 7*p.^7) / 7;
-    else
-        % Bounded-distance decoding formula (log-gamma avoids binomial overflow)
-        ber = zeros(size(p));
-        for idx = 1:numel(p)
-            pi_val = max(min(p(idx), 1 - eps), eps);
-            i_vec  = (t_corr + 1) : n_code;
-            log_C  = gammaln(n_code+1) - gammaln(i_vec+1) - gammaln(n_code-i_vec+1);
-            prob_i = exp(log_C + i_vec*log(pi_val) + (n_code-i_vec)*log(1-pi_val));
-            err_wt = i_vec;
-            if t_corr == 1 && (n_code == 2^round(log2(n_code + 1)) - 1), err_wt(1) = 3; end
-            ber(idx) = sum(err_wt .* prob_i) / n_code;
-        end
-    end
-end
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Master plotting and 300-DPI figure exporter (\texttt{plots\_part4.m}, plotting core).},label={lst:plots}]
-%% Load Results & Setup Output Directory
-close all;
-src_dir = fileparts(mfilename('fullpath')); part4_dir = fileparts(src_dir);
-figures_dir = fullfile(part4_dir, 'figures');
-load(fullfile(part4_dir, 'results', 'all_results_part4.mat'));
-if ~exist(figures_dir, 'dir'), mkdir(figures_dir); end
-
-c_blue = [0 0.447 0.741]; c_orange = [0.85 0.325 0.098];
-c_green = [0.466 0.674 0.188]; c_purple = [0.494 0.184 0.556];
-
-%% Compute Crossovers & Print Summary Tables (Tables 1-5)
-cross_74   = find_crossover(ham.EbNo_fine, ham.theo_74_fine,   ham.theo_uncoded_fine);
-cross_1511 = find_crossover(ham.EbNo_fine, ham.theo_1511_fine, ham.theo_uncoded_fine);
-
-%% Figure 1: Task 1 - BPSK + Hamming (7,4) vs. Uncoded BPSK
-f1 = figure('Color', 'w', 'Position', [60, 80, 900, 580]); hold on;
-semilogy(ham.EbNo_fine, ham.theo_uncoded_fine, '-', 'Color', c_blue, 'LineWidth', 1.9, 'DisplayName', 'Uncoded BPSK (Theory)');
-plot_sim_nonzero(ham.EbNo_dB, ham.sim_uncoded, 'o', c_blue, 7.5, 'Uncoded BPSK (Sim)');
-semilogy(ham.EbNo_fine, ham.theo_74_fine, '-', 'Color', c_orange, 'LineWidth', 1.9, 'DisplayName', 'BPSK + Hamming (7,4) (Theory, $R_c = 4/7$)');
-plot_sim_nonzero(ham.EbNo_dB, ham.sim_74, 's', c_orange, 7.5, 'BPSK + Hamming (7,4) (Sim)');
-xline(cross_74, ':', sprintf('Crossover \\approx %.2f dB', cross_74), 'Color', [0.35 0.35 0.35], 'HandleVisibility', 'off');
-style_ber_axes([0, 11], [2e-6, 1], 'Task 1: BPSK with (7,4) Hamming Code vs. Uncoded BPSK over AWGN');
-legend('Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 10.5); hold off;
-save_fig(f1, figures_dir, 'fig1_bpsk_hamming74', true);
-
-%% Figures 2-5: Task 2, Hamming Comparison, Task 3 (BCH vs QPSK), and Overview
-% Figures 2-5 follow the same plotting structure and high-resolution export procedure.
-\end{lstlisting}
+\lstinputlisting[caption={Master plotting, summary reporting, and 300-DPI figure exporter (\texttt{plots\_part4.m}).},label={lst:plots}]{../src/plots_part4.m}
 
 \end{document}
