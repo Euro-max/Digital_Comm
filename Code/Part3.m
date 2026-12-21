@@ -247,7 +247,6 @@ fprintf('Estimated full runtime: %.1f minutes\n', (elapsed/60))
 
 %% %%%%%%%%%%%%%%%% Plotting Sections %%%%%%%%%%%%%%%%%%% %%
 %% Theoretical BER Curves (Uncoded & Coded 1/5)
-close all;
 % Uncoded (Diversity Order = 1)
 ber_theo_bpsk  = berfading(EbNo_dB, 'psk', 2, 1);
 ber_theo_16qam = berfading(EbNo_dB, 'qam', 16, 1);
@@ -266,7 +265,8 @@ ber_theo_16qam_coded = ...
       5 .* (1 - ber_theo_16qam_b1)    .* ber_theo_16qam_b1.^4 + ...
              ber_theo_16qam_b1.^5);
 
-%% Plotting BER vs Eb/No (Subplots by Modulation Scheme) with comparison to
+%% Plotting BER vs Eb/No (Subplots by Modulation Scheme)
+close all;
 figure('Position', [100, 100, 1200, 500]);
 
 % Left Subplot: BPSK
@@ -347,7 +347,51 @@ legend('16-QAM Rayleigh Flat - Uncoded', ...
        '16-QAM Freq-Selective - Coded (1/5)', ...
        'BPSK Freq-Selective - Coded (1/5)', ...
        'Location', 'southwest');
+%% Plot BER vs. Eb/N0 (Energy per Information Bit) by Shifting Coded Curves
+shift_dB = 10 * log10(5);           % ~6.99 dB shift for rate-1/5 repetition code
+EbNo_coded_dB = EbNo_dB + shift_dB; % Shifted x-axis for coded streams
 
+% Keep only points >= 3 dB (ignoring the -4 to 3 dB region)
+idx_uncoded = EbNo_dB >= 2;
+idx_coded   = EbNo_coded_dB >= 2.9;
+
+figure;
+
+% Subplot 1: BPSK
+subplot(1, 2, 1);
+semilogy(EbNo_dB(idx_uncoded),       ber_bpsk_uncoded_RF(idx_uncoded),  ...
+     'LineWidth', 1.5); hold on;
+semilogy(EbNo_dB(idx_uncoded),       ber_bpsk_uncoded_FS(idx_uncoded),   ...
+     'LineWidth', 1.5);
+semilogy(EbNo_coded_dB(idx_coded),   ber_bpsk_coded_RF(idx_coded),      ...
+     'LineWidth', 1.5);
+semilogy(EbNo_coded_dB(idx_coded),   ber_bpsk_coded_FS(idx_coded),        ...
+     'LineWidth', 1.5);
+grid on;
+xlim([3 20]); 
+xlabel('E_b/N_0 (dB) - Energy per Information Bit');
+ylabel('Bit Error Rate (BER)');
+title('BPSK (E_b = Energy per Info Bit)');
+legend('Uncoded - Flat', 'Uncoded - FS', 'Coded (1/5) - Flat', ...
+    'Coded (1/5) - FS', 'Location', 'southwest');
+
+% Subplot 2: 16-QAM
+subplot(1, 2, 2);
+semilogy(EbNo_dB(idx_uncoded),       ber_16qam_uncoded_RF(idx_uncoded), ...
+     'LineWidth', 1.5); hold on;
+semilogy(EbNo_dB(idx_uncoded),       ber_16qam_uncoded_FS(idx_uncoded),   ...
+     'LineWidth', 1.5);
+semilogy(EbNo_coded_dB(idx_coded),   ber_16qam_coded_RF(idx_coded),     ...
+     'LineWidth', 1.5);
+semilogy(EbNo_coded_dB(idx_coded),   ber_16qam_coded_FS(idx_coded),       ...
+     'LineWidth', 1.5);
+grid on;
+xlim([3 20]); % Change to [3 27] to view the full shifted coded curves
+xlabel('E_b/N_0 (dB) - Energy per Information Bit');
+ylabel('Bit Error Rate (BER)');
+title('16-QAM (E_b = Energy per Info Bit)');
+legend('Uncoded - Flat', 'Uncoded - FS', 'Coded (1/5) - Flat',...
+    'Coded (1/5) - FS', 'Location', 'southwest');
 
 
 
